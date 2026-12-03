@@ -1,0 +1,10 @@
+{
+  "scope": "Calibration v3 post-v2 exploration",
+  "confirmation_evaluated": false,
+  "status": "complete",
+  "protocol_sha256": "0d54961ccb0427dcd0122f203c0b58ad7931dd3a02321481f4d216aabb98245f",
+  "started_utc": "2026-11-27T18:30:13.802601+00:00",
+  "execution_commit": "archive-86dff5bf0871b146",
+  "results_sha256": "68cdb97972afc76856a1eba293fa48699c6bab2855706da36bb5fbd3d22f1554",
+  "completed_utc": "2026-11-27T18:30:33.667533+00:00"
+}

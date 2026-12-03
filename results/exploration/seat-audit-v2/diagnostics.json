@@ -1,0 +1,735 @@
+{
+  "scope": "Calibration v2 exploration; associations only, no multiplicity correction.",
+  "bins": "Quintiles of each feature among actual swaps of that epsilon.",
+  "by_epsilon": [
+    {
+      "epsilon": 0.5,
+      "requests": 11700,
+      "swaps": 8070,
+      "swap_users": 117,
+      "class_totals": {
+        "gained": 470,
+        "lost": 725,
+        "both": 200,
+        "neither": 6675
+      },
+      "recovery_swaps": 117,
+      "features": {
+        "fixed_ranker_gap": [
+          {
+            "low": 0.00010921774697347786,
+            "high": 0.27532770146121277,
+            "swaps": 1614,
+            "users": 116,
+            "gained": 138,
+            "lost": 128,
+            "both": 51,
+            "neither": 1297,
+            "recovery": 2
+          },
+          {
+            "low": 0.27532770146121277,
+            "high": 0.467666299574293,
+            "swaps": 1614,
+            "users": 116,
+            "gained": 110,
+            "lost": 163,
+            "both": 38,
+            "neither": 1303,
+            "recovery": 12
+          },
+          {
+            "low": 0.467666299574293,
+            "high": 0.6398971694258948,
+            "swaps": 1614,
+            "users": 117,
+            "gained": 82,
+            "lost": 161,
+            "both": 43,
+            "neither": 1328,
+            "recovery": 37
+          },
+          {
+            "low": 0.6398971694258948,
+            "high": 0.8532593075461451,
+            "swaps": 1614,
+            "users": 114,
+            "gained": 93,
+            "lost": 144,
+            "both": 44,
+            "neither": 1333,
+            "recovery": 50
+          },
+          {
+            "low": 0.8532593075461451,
+            "high": 1.6916824658271348,
+            "swaps": 1614,
+            "users": 108,
+            "gained": 47,
+            "lost": 129,
+            "both": 24,
+            "neither": 1414,
+            "recovery": 16
+          }
+        ],
+        "challenger_noisy_heat_rank": [
+          {
+            "low": 9.0,
+            "high": 71.0,
+            "swaps": 1608,
+            "users": 107,
+            "gained": 208,
+            "lost": 139,
+            "both": 89,
+            "neither": 1172,
+            "recovery": 0
+          },
+          {
+            "low": 71.0,
+            "high": 127.0,
+            "swaps": 1603,
+            "users": 115,
+            "gained": 61,
+            "lost": 127,
+            "both": 30,
+            "neither": 1385,
+            "recovery": 4
+          },
+          {
+            "low": 127.0,
+            "high": 179.0,
+            "swaps": 1627,
+            "users": 114,
+            "gained": 70,
+            "lost": 149,
+            "both": 27,
+            "neither": 1381,
+            "recovery": 35
+          },
+          {
+            "low": 179.0,
+            "high": 237.20000000000073,
+            "swaps": 1618,
+            "users": 114,
+            "gained": 71,
+            "lost": 153,
+            "both": 38,
+            "neither": 1356,
+            "recovery": 42
+          },
+          {
+            "low": 237.20000000000073,
+            "high": 510.0,
+            "swaps": 1614,
+            "users": 94,
+            "gained": 60,
+            "lost": 157,
+            "both": 16,
+            "neither": 1381,
+            "recovery": 36
+          }
+        ],
+        "incumbent_joint": [
+          {
+            "low": 0.0297686230248307,
+            "high": 0.38641908376253725,
+            "swaps": 1611,
+            "users": 108,
+            "gained": 109,
+            "lost": 148,
+            "both": 43,
+            "neither": 1311,
+            "recovery": 31
+          },
+          {
+            "low": 0.38641908376253725,
+            "high": 0.5255185589519651,
+            "swaps": 1607,
+            "users": 112,
+            "gained": 101,
+            "lost": 149,
+            "both": 32,
+            "neither": 1325,
+            "recovery": 23
+          },
+          {
+            "low": 0.5255185589519651,
+            "high": 0.617900933570836,
+            "swaps": 1624,
+            "users": 114,
+            "gained": 75,
+            "lost": 138,
+            "both": 37,
+            "neither": 1374,
+            "recovery": 23
+          },
+          {
+            "low": 0.617900933570836,
+            "high": 0.7025573961057832,
+            "swaps": 1610,
+            "users": 116,
+            "gained": 72,
+            "lost": 133,
+            "both": 47,
+            "neither": 1358,
+            "recovery": 15
+          },
+          {
+            "low": 0.7025573961057832,
+            "high": 0.7988599348534202,
+            "swaps": 1618,
+            "users": 116,
+            "gained": 113,
+            "lost": 157,
+            "both": 41,
+            "neither": 1307,
+            "recovery": 25
+          }
+        ],
+        "history_coherence": [
+          {
+            "low": 0.28994956612586975,
+            "high": 0.3552512228488922,
+            "swaps": 1581,
+            "users": 22,
+            "gained": 88,
+            "lost": 178,
+            "both": 35,
+            "neither": 1280,
+            "recovery": 14
+          },
+          {
+            "low": 0.3552512228488922,
+            "high": 0.3729036748409271,
+            "swaps": 1602,
+            "users": 23,
+            "gained": 55,
+            "lost": 220,
+            "both": 50,
+            "neither": 1277,
+            "recovery": 37
+          },
+          {
+            "low": 0.3729036748409271,
+            "high": 0.3927643299102783,
+            "swaps": 1616,
+            "users": 23,
+            "gained": 53,
+            "lost": 106,
+            "both": 32,
+            "neither": 1425,
+            "recovery": 23
+          },
+          {
+            "low": 0.3927643299102783,
+            "high": 0.4153610169887543,
+            "swaps": 1606,
+            "users": 24,
+            "gained": 172,
+            "lost": 124,
+            "both": 25,
+            "neither": 1285,
+            "recovery": 9
+          },
+          {
+            "low": 0.4153610169887543,
+            "high": 0.5045770406723022,
+            "swaps": 1665,
+            "users": 25,
+            "gained": 102,
+            "lost": 97,
+            "both": 58,
+            "neither": 1408,
+            "recovery": 34
+          }
+        ]
+      }
+    },
+    {
+      "epsilon": 1.0,
+      "requests": 11700,
+      "swaps": 8289,
+      "swap_users": 117,
+      "class_totals": {
+        "gained": 476,
+        "lost": 735,
+        "both": 297,
+        "neither": 6781
+      },
+      "recovery_swaps": 61,
+      "features": {
+        "fixed_ranker_gap": [
+          {
+            "low": 0.0002302970066301313,
+            "high": 0.32329435286836355,
+            "swaps": 1658,
+            "users": 97,
+            "gained": 150,
+            "lost": 169,
+            "both": 81,
+            "neither": 1258,
+            "recovery": 0
+          },
+          {
+            "low": 0.32329435286836355,
+            "high": 0.5819038948656159,
+            "swaps": 1658,
+            "users": 109,
+            "gained": 83,
+            "lost": 117,
+            "both": 51,
+            "neither": 1407,
+            "recovery": 14
+          },
+          {
+            "low": 0.5819038948656159,
+            "high": 0.7651939827026139,
+            "swaps": 1657,
+            "users": 111,
+            "gained": 98,
+            "lost": 145,
+            "both": 68,
+            "neither": 1346,
+            "recovery": 27
+          },
+          {
+            "low": 0.7651939827026139,
+            "high": 0.9682551360742361,
+            "swaps": 1658,
+            "users": 106,
+            "gained": 87,
+            "lost": 152,
+            "both": 61,
+            "neither": 1358,
+            "recovery": 15
+          },
+          {
+            "low": 0.9682551360742361,
+            "high": 1.8254316653455902,
+            "swaps": 1658,
+            "users": 106,
+            "gained": 58,
+            "lost": 152,
+            "both": 36,
+            "neither": 1412,
+            "recovery": 5
+          }
+        ],
+        "challenger_noisy_heat_rank": [
+          {
+            "low": 12.0,
+            "high": 72.0,
+            "swaps": 1645,
+            "users": 90,
+            "gained": 165,
+            "lost": 131,
+            "both": 114,
+            "neither": 1235,
+            "recovery": 0
+          },
+          {
+            "low": 72.0,
+            "high": 130.0,
+            "swaps": 1668,
+            "users": 108,
+            "gained": 72,
+            "lost": 150,
+            "both": 34,
+            "neither": 1412,
+            "recovery": 0
+          },
+          {
+            "low": 130.0,
+            "high": 182.0,
+            "swaps": 1639,
+            "users": 112,
+            "gained": 83,
+            "lost": 170,
+            "both": 57,
+            "neither": 1329,
+            "recovery": 16
+          },
+          {
+            "low": 182.0,
+            "high": 245.0,
+            "swaps": 1670,
+            "users": 109,
+            "gained": 103,
+            "lost": 153,
+            "both": 65,
+            "neither": 1349,
+            "recovery": 29
+          },
+          {
+            "low": 245.0,
+            "high": 640.0,
+            "swaps": 1667,
+            "users": 81,
+            "gained": 53,
+            "lost": 131,
+            "both": 27,
+            "neither": 1456,
+            "recovery": 16
+          }
+        ],
+        "incumbent_joint": [
+          {
+            "low": 0.07651142609198727,
+            "high": 0.4183342347214711,
+            "swaps": 1653,
+            "users": 96,
+            "gained": 110,
+            "lost": 182,
+            "both": 72,
+            "neither": 1289,
+            "recovery": 17
+          },
+          {
+            "low": 0.4183342347214711,
+            "high": 0.534297052154195,
+            "swaps": 1646,
+            "users": 97,
+            "gained": 79,
+            "lost": 128,
+            "both": 34,
+            "neither": 1405,
+            "recovery": 15
+          },
+          {
+            "low": 0.534297052154195,
+            "high": 0.622110061869098,
+            "swaps": 1673,
+            "users": 102,
+            "gained": 104,
+            "lost": 147,
+            "both": 52,
+            "neither": 1370,
+            "recovery": 6
+          },
+          {
+            "low": 0.622110061869098,
+            "high": 0.7061436668439387,
+            "swaps": 1659,
+            "users": 102,
+            "gained": 83,
+            "lost": 106,
+            "both": 89,
+            "neither": 1381,
+            "recovery": 13
+          },
+          {
+            "low": 0.7061436668439387,
+            "high": 0.7991839113960945,
+            "swaps": 1658,
+            "users": 106,
+            "gained": 100,
+            "lost": 172,
+            "both": 50,
+            "neither": 1336,
+            "recovery": 10
+          }
+        ],
+        "history_coherence": [
+          {
+            "low": 0.28994956612586975,
+            "high": 0.3552745282649994,
+            "swaps": 1610,
+            "users": 23,
+            "gained": 78,
+            "lost": 243,
+            "both": 81,
+            "neither": 1208,
+            "recovery": 15
+          },
+          {
+            "low": 0.3552745282649994,
+            "high": 0.37372609972953796,
+            "swaps": 1623,
+            "users": 23,
+            "gained": 54,
+            "lost": 174,
+            "both": 42,
+            "neither": 1353,
+            "recovery": 28
+          },
+          {
+            "low": 0.37372609972953796,
+            "high": 0.3927643299102783,
+            "swaps": 1689,
+            "users": 22,
+            "gained": 52,
+            "lost": 122,
+            "both": 34,
+            "neither": 1481,
+            "recovery": 5
+          },
+          {
+            "low": 0.3927643299102783,
+            "high": 0.4153610169887543,
+            "swaps": 1631,
+            "users": 24,
+            "gained": 148,
+            "lost": 133,
+            "both": 56,
+            "neither": 1294,
+            "recovery": 0
+          },
+          {
+            "low": 0.4153610169887543,
+            "high": 0.5045770406723022,
+            "swaps": 1736,
+            "users": 25,
+            "gained": 144,
+            "lost": 63,
+            "both": 84,
+            "neither": 1445,
+            "recovery": 13
+          }
+        ]
+      }
+    },
+    {
+      "epsilon": 2.0,
+      "requests": 11700,
+      "swaps": 8347,
+      "swap_users": 117,
+      "class_totals": {
+        "gained": 456,
+        "lost": 716,
+        "both": 321,
+        "neither": 6854
+      },
+      "recovery_swaps": 14,
+      "features": {
+        "fixed_ranker_gap": [
+          {
+            "low": 0.0006790870187587394,
+            "high": 0.33508104564858526,
+            "swaps": 1670,
+            "users": 71,
+            "gained": 149,
+            "lost": 155,
+            "both": 89,
+            "neither": 1277,
+            "recovery": 0
+          },
+          {
+            "low": 0.33508104564858526,
+            "high": 0.6145098597326598,
+            "swaps": 1669,
+            "users": 91,
+            "gained": 83,
+            "lost": 157,
+            "both": 70,
+            "neither": 1359,
+            "recovery": 6
+          },
+          {
+            "low": 0.6145098597326598,
+            "high": 0.7935512099179901,
+            "swaps": 1669,
+            "users": 96,
+            "gained": 64,
+            "lost": 131,
+            "both": 89,
+            "neither": 1385,
+            "recovery": 2
+          },
+          {
+            "low": 0.7935512099179901,
+            "high": 1.001891990018375,
+            "swaps": 1669,
+            "users": 93,
+            "gained": 120,
+            "lost": 132,
+            "both": 44,
+            "neither": 1373,
+            "recovery": 5
+          },
+          {
+            "low": 1.001891990018375,
+            "high": 1.709156070226113,
+            "swaps": 1670,
+            "users": 79,
+            "gained": 40,
+            "lost": 141,
+            "both": 29,
+            "neither": 1460,
+            "recovery": 1
+          }
+        ],
+        "challenger_noisy_heat_rank": [
+          {
+            "low": 15.0,
+            "high": 73.0,
+            "swaps": 1603,
+            "users": 70,
+            "gained": 148,
+            "lost": 87,
+            "both": 117,
+            "neither": 1251,
+            "recovery": 0
+          },
+          {
+            "low": 73.0,
+            "high": 127.0,
+            "swaps": 1707,
+            "users": 91,
+            "gained": 89,
+            "lost": 144,
+            "both": 20,
+            "neither": 1454,
+            "recovery": 0
+          },
+          {
+            "low": 127.0,
+            "high": 179.0,
+            "swaps": 1690,
+            "users": 93,
+            "gained": 84,
+            "lost": 184,
+            "both": 58,
+            "neither": 1364,
+            "recovery": 5
+          },
+          {
+            "low": 179.0,
+            "high": 239.0,
+            "swaps": 1648,
+            "users": 97,
+            "gained": 96,
+            "lost": 148,
+            "both": 94,
+            "neither": 1310,
+            "recovery": 6
+          },
+          {
+            "low": 239.0,
+            "high": 656.0,
+            "swaps": 1699,
+            "users": 77,
+            "gained": 39,
+            "lost": 153,
+            "both": 32,
+            "neither": 1475,
+            "recovery": 3
+          }
+        ],
+        "incumbent_joint": [
+          {
+            "low": 0.07651142609198727,
+            "high": 0.43078034682080923,
+            "swaps": 1657,
+            "users": 81,
+            "gained": 122,
+            "lost": 179,
+            "both": 86,
+            "neither": 1270,
+            "recovery": 2
+          },
+          {
+            "low": 0.43078034682080923,
+            "high": 0.540119273515858,
+            "swaps": 1660,
+            "users": 74,
+            "gained": 69,
+            "lost": 80,
+            "both": 46,
+            "neither": 1465,
+            "recovery": 2
+          },
+          {
+            "low": 0.540119273515858,
+            "high": 0.620656894679696,
+            "swaps": 1660,
+            "users": 78,
+            "gained": 80,
+            "lost": 160,
+            "both": 44,
+            "neither": 1376,
+            "recovery": 3
+          },
+          {
+            "low": 0.620656894679696,
+            "high": 0.7025573961057832,
+            "swaps": 1698,
+            "users": 73,
+            "gained": 68,
+            "lost": 113,
+            "both": 92,
+            "neither": 1425,
+            "recovery": 3
+          },
+          {
+            "low": 0.7025573961057832,
+            "high": 0.7955651703623581,
+            "swaps": 1672,
+            "users": 90,
+            "gained": 117,
+            "lost": 184,
+            "both": 53,
+            "neither": 1318,
+            "recovery": 4
+          }
+        ],
+        "history_coherence": [
+          {
+            "low": 0.28994956612586975,
+            "high": 0.356911301612854,
+            "swaps": 1641,
+            "users": 24,
+            "gained": 49,
+            "lost": 229,
+            "both": 116,
+            "neither": 1247,
+            "recovery": 3
+          },
+          {
+            "low": 0.356911301612854,
+            "high": 0.37372609972953796,
+            "swaps": 1624,
+            "users": 22,
+            "gained": 43,
+            "lost": 172,
+            "both": 43,
+            "neither": 1366,
+            "recovery": 8
+          },
+          {
+            "low": 0.37372609972953796,
+            "high": 0.39117899537086487,
+            "swaps": 1646,
+            "users": 21,
+            "gained": 50,
+            "lost": 100,
+            "both": 21,
+            "neither": 1475,
+            "recovery": 0
+          },
+          {
+            "low": 0.39117899537086487,
+            "high": 0.4153610169887543,
+            "swaps": 1737,
+            "users": 25,
+            "gained": 151,
+            "lost": 156,
+            "both": 48,
+            "neither": 1382,
+            "recovery": 0
+          },
+          {
+            "low": 0.4153610169887543,
+            "high": 0.5045770406723022,
+            "swaps": 1699,
+            "users": 25,
+            "gained": 163,
+            "lost": 59,
+            "both": 93,
+            "neither": 1384,
+            "recovery": 3
+          }
+        ]
+      }
+    }
+  ]
+}

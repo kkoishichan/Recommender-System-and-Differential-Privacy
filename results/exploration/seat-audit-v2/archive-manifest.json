@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "confirmation_evaluated": false,
+  "scope": "Calibration v2 exploration",
+  "note": "Original artifacts retained byte-for-byte. This sidecar assigns confirmation_evaluated=false to every listed artifact, including CSV and figure formats without native study metadata.",
+  "artifact_sha256": {
+    "01-swap-outcomes-by-feature.pdf": "9444c53f11753dce90020f8392cbed826e75719b00d7eea972a728c2198834bb",
+    "01-swap-outcomes-by-feature.png": "f15e2f2ee4733345ace3905b4ad78e9edc41016cf6454d3d4c744713ea494a97",
+    "01-swap-outcomes-by-feature.svg": "53cccaf7a6f21b6a751e559859377796dfdeb0a083b26666c4fd442380e51eb5",
+    "diagnostics.json": "f26c00ecfe0fb29458e57dec3091e415a6d7e9d4b8858ea10ebf9da6cf31fa0c",
+    "features.csv": "eba9fc6f7997d27be07adb48542267e8cf484ef0aac012cd3df7e22a5e274cc6",
+    "manifest.json": "2bc682869e3915282330f71168e25187d11d99d8fbdf108e35b5c12fb01ad206"
+  },
+  "artifact_scope": {
+    "01-swap-outcomes-by-feature.pdf": {
+      "confirmation_evaluated": false
+    },
+    "01-swap-outcomes-by-feature.png": {
+      "confirmation_evaluated": false
+    },
+    "01-swap-outcomes-by-feature.svg": {
+      "confirmation_evaluated": false
+    },
+    "diagnostics.json": {
+      "confirmation_evaluated": false
+    },
+    "features.csv": {
+      "confirmation_evaluated": false
+    },
+    "manifest.json": {
+      "confirmation_evaluated": false
+    }
+  },
+  "source_sha256": {
+    "seat_audit_v2.py": "9e74990865ec8eaeb7cffc747aa5ee99f0db605e2418c05a76d389591112997b",
+    "seat_gate_v2.py": "af3d07eb4aed66d40e2d66a9cd3d3bba634519601a7c2b26fc6a757ea8c6a0c1"
+  }
+}

@@ -1,0 +1,3760 @@
+{
+  "scope": "Calibration v4 hybrid-prior exploration",
+  "confirmation_evaluated": false,
+  "specification": {
+    "scope": "Calibration v4 hybrid-prior exploration",
+    "confirmation_evaluated": false,
+    "protocol": "revised",
+    "split": "calibration",
+    "evaluation_users": 117,
+    "evaluation_user_tail": 0,
+    "cutoff": "2001-01-01",
+    "history_length": 5,
+    "top_k": 2,
+    "candidate_count": 100,
+    "eligibility_quantile": 0.95,
+    "noise_seeds": [
+      1627,
+      1628,
+      1629,
+      1630,
+      1631,
+      1632,
+      1633,
+      1634,
+      1635,
+      1636,
+      1637,
+      1638,
+      1639,
+      1640,
+      1641,
+      1642,
+      1643,
+      1644,
+      1645,
+      1646,
+      1647,
+      1648,
+      1649,
+      1650,
+      1651,
+      1652,
+      1653,
+      1654,
+      1655,
+      1656,
+      1657,
+      1658,
+      1659,
+      1660,
+      1661,
+      1662,
+      1663,
+      1664,
+      1665,
+      1666,
+      1667,
+      1668,
+      1669,
+      1670,
+      1671,
+      1672,
+      1673,
+      1674,
+      1675,
+      1676,
+      1677,
+      1678,
+      1679,
+      1680,
+      1681,
+      1682,
+      1683,
+      1684,
+      1685,
+      1686,
+      1687,
+      1688,
+      1689,
+      1690,
+      1691,
+      1692,
+      1693,
+      1694,
+      1695,
+      1696,
+      1697,
+      1698,
+      1699,
+      1700,
+      1701,
+      1702,
+      1703,
+      1704,
+      1705,
+      1706,
+      1707,
+      1708,
+      1709,
+      1710,
+      1711,
+      1712,
+      1713,
+      1714,
+      1715,
+      1716,
+      1717,
+      1718,
+      1719,
+      1720,
+      1721,
+      1722,
+      1723,
+      1724,
+      1725,
+      1726
+    ],
+    "epsilons": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "primary_epsilon": 0.5,
+    "candidates": "Original Qwen 80+20 pool and original ordering, using mean-history retrieval affinity",
+    "semantic_signal": "v3 joint_top2: mean of original TF-IDF unseen-catalog percentile and top-2 Qwen percentile",
+    "q95": "v3 95th percentile of joint_top2 over the entire unseen catalog; equality qualifies",
+    "fixed_ranker": "log1p(max(published_noisy_heat, 0)) + pre-anchor genre_affinity",
+    "cand_pct_fixed": "(average rank of fixed_ranker within the 100 candidates - 1) / 99; ascending ranks",
+    "hybrid": "alpha * cand_pct_fixed + (1-alpha) * joint_top2",
+    "alphas": {
+      "seat10_a3": 0.3,
+      "seat10_a5": 0.5,
+      "seat10_a7": 0.7,
+      "top10_a3": 0.3
+    },
+    "primary_policy": "seat10_a3",
+    "single_seat": "Keep original first 9. Among original positions 11..100 satisfying q95, take maximum hybrid; swap only if strictly above original slot-10 hybrid. No additional margin.",
+    "tie_rule": "Equal challenger or full-ranking hybrid scores keep original candidate order; equal incumbent/challenger scores do not swap",
+    "full_home_control": "top10_a3: stable descending hybrid over all 100 candidates, take 10; no q95 gate and no locked seats",
+    "control_interpretation": "Full-home control compares a complete reranking strategy, not an isolated causal effect of locking nine seats; eligibility also differs",
+    "bootstrap": {
+      "repeats": 1500,
+      "seed": 33893,
+      "unit": "crossed users x whole shared-noise releases, paired"
+    },
+    "targets": {
+      "restored_per_100_min": 1.0,
+      "delta_ndcg10_ci_low_min": -0.003
+    },
+    "history_groups": {
+      "low_lt": 0.3729036748409271,
+      "high_ge": 0.3927643299102783,
+      "definition": "Same v1/v3 groups from v2 epsilon=0.5 swap-weighted quintiles; low Q1-Q2, high Q4-Q5"
+    },
+    "swaps_per_100": "Requests whose ordered homepage differs from same-candidate qwen_original, times 100; for top10 includes reordering without membership change",
+    "replacement_films_per_100": "Films newly entering the homepage relative to qwen_original, times 100",
+    "high_rating_changes": "Added/removed high-rated films count set differences separately, including both-high replacements; not v1's exclusive swap outcome classes",
+    "evaluation_labels": "Future high ratings and clean-reference lost flags are used only after ranking, saved as evaluation-only trace fields",
+    "after_results": "Run once; report all alphas and epsilons; no selection, retuning or confirmation inference"
+  },
+  "protocol_sha256": "be40437280ec6beee5bef07e287770ec1c5412c6815ca4ba6ef18740d1500a89",
+  "freeze_commit": "archive-b263d78dd70da116",
+  "by_epsilon": [
+    {
+      "scope": "Calibration v4 hybrid-prior exploration",
+      "confirmation_evaluated": false,
+      "epsilon": 0.5,
+      "statistics": {
+        "hot_original": {
+          "ndcg10": {
+            "mean": 0.1698315776096587,
+            "ci_95": [
+              0.1353018890084151,
+              0.20685166457493256
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hits_per_100": {
+            "mean": 147.2905982905983,
+            "ci_95": [
+              115.8741452991453,
+              180.48824786324778
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 2.017094017094017,
+            "ci_95": [
+              0.5128205128205128,
+              3.8547008547008548
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 2.358974358974359,
+            "ci_95": [
+              0.5384615384615384,
+              4.77948717948717
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 5.880341880341881,
+            "ci_95": [
+              1.2474358974358974,
+              11.941025641025636
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 1.6324786324786325,
+            "ci_95": [
+              0.38461538461538464,
+              3.2564102564102564
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 0.09401709401709402,
+            "ci_95": [
+              0.0,
+              0.2564102564102564
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 0.10256410256410256,
+            "ci_95": [
+              0.0,
+              0.29914529914529914
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "qwen_original": {
+          "ndcg10": {
+            "mean": 0.16982039167778878,
+            "ci_95": [
+              0.1353440622236944,
+              0.2068641199461233
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hits_per_100": {
+            "mean": 147.2991452991453,
+            "ci_95": [
+              115.80747863247863,
+              180.53910256410248
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -1.1185931869912073e-05,
+            "ci_95": [
+              -0.0001818541631499752,
+              0.0001220705957382657
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 0.008547008547008548,
+            "ci_95": [
+              -0.1452991452991453,
+              0.17094017094017094
+            ]
+          }
+        },
+        "qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.16838458327750924,
+            "ci_95": [
+              0.133868289703502,
+              0.20447751054049268
+            ]
+          },
+          "restored_per_100": {
+            "mean": 1.0,
+            "ci_95": [
+              0.36752136752136755,
+              1.7908119658119648
+            ]
+          },
+          "hits_per_100": {
+            "mean": 145.1196581196581,
+            "ci_95": [
+              113.66858974358975,
+              178.066452991453
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 68.97435897435898,
+            "ci_95": [
+              66.20918803418803,
+              71.62841880341881
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 68.97435897435898,
+            "ci_95": [
+              66.20918803418803,
+              71.62841880341881
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 68.97435897435898,
+            "ci_95": [
+              66.20918803418803,
+              71.62841880341881
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 5.726495726495727,
+            "ci_95": [
+              3.380128205128205,
+              8.582051282051276
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 7.905982905982906,
+            "ci_95": [
+              5.982905982905983,
+              10.064316239316238
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -0.0014469943321494564,
+            "ci_95": [
+              -0.0029837940540231923,
+              0.00025390115256653965
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 1.0,
+            "ci_95": [
+              0.36752136752136755,
+              1.7908119658119648
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": -2.1709401709401708,
+            "ci_95": [
+              -4.431837606837607,
+              0.49166666666666553
+            ]
+          }
+        },
+        "qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.16902366301348243,
+            "ci_95": [
+              0.1350749747748601,
+              0.20521513846123005
+            ]
+          },
+          "restored_per_100": {
+            "mean": 1.0683760683760684,
+            "ci_95": [
+              0.39316239316239315,
+              1.8547008547008548
+            ]
+          },
+          "hits_per_100": {
+            "mean": 146.06837606837607,
+            "ci_95": [
+              114.79807692307692,
+              179.23910256410255
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 70.52991452991454,
+            "ci_95": [
+              67.62799145299145,
+              73.22307692307692
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 70.52991452991454,
+            "ci_95": [
+              67.62799145299145,
+              73.22307692307692
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 70.52991452991454,
+            "ci_95": [
+              67.62799145299145,
+              73.22307692307692
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 6.769230769230769,
+            "ci_95": [
+              4.059401709401709,
+              9.974786324786322
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 8.0,
+            "ci_95": [
+              6.0085470085470085,
+              10.183974358974357
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -0.0008079145961762513,
+            "ci_95": [
+              -0.0024744282856026143,
+              0.0011174688483874204
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 1.0683760683760684,
+            "ci_95": [
+              0.39316239316239315,
+              1.8547008547008548
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": -1.2222222222222223,
+            "ci_95": [
+              -3.7183760683760685,
+              1.794871794871795
+            ]
+          }
+        },
+        "seat10_a3": {
+          "ndcg10": {
+            "mean": 0.16994619301443956,
+            "ci_95": [
+              0.13545050073691872,
+              0.20706898169234123
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.4358974358974359,
+            "ci_95": [
+              0.1452991452991453,
+              0.8547008547008547
+            ]
+          },
+          "hits_per_100": {
+            "mean": 147.30769230769232,
+            "ci_95": [
+              116.36153846153846,
+              180.13653846153844
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 88.84615384615384,
+            "ci_95": [
+              87.37970085470086,
+              90.23076923076923
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 88.84615384615384,
+            "ci_95": [
+              87.37970085470086,
+              90.23076923076923
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 88.84615384615384,
+            "ci_95": [
+              87.37970085470086,
+              90.23076923076923
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 9.88888888888889,
+            "ci_95": [
+              6.730555555555556,
+              13.662606837606836
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 9.88034188034188,
+            "ci_95": [
+              7.598290598290598,
+              12.611324786324785
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 0.00011461540478083206,
+            "ci_95": [
+              -0.00202808786349887,
+              0.00266414414308205
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.4358974358974359,
+            "ci_95": [
+              0.1452991452991453,
+              0.8547008547008547
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 0.017094017094017096,
+            "ci_95": [
+              -3.094871794871795,
+              3.7908119658119643
+            ]
+          }
+        },
+        "seat10_a5": {
+          "ndcg10": {
+            "mean": 0.1698129663210567,
+            "ci_95": [
+              0.13532626517298577,
+              0.20691277917240763
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.2222222222222222,
+            "ci_95": [
+              0.042735042735042736,
+              0.5173076923076911
+            ]
+          },
+          "hits_per_100": {
+            "mean": 147.07692307692307,
+            "ci_95": [
+              115.61688034188033,
+              179.93739316239314
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 79.35897435897436,
+            "ci_95": [
+              77.08418803418803,
+              81.47051282051282
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 79.35897435897436,
+            "ci_95": [
+              77.08418803418803,
+              81.47051282051282
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 79.35897435897436,
+            "ci_95": [
+              77.08418803418803,
+              81.47051282051282
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 8.675213675213675,
+            "ci_95": [
+              5.8232905982905985,
+              12.081837606837603
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 8.897435897435898,
+            "ci_95": [
+              6.845726495726495,
+              11.397649572649572
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -1.861128860199541e-05,
+            "ci_95": [
+              -0.0019794015909649337,
+              0.0024332903980927296
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.2222222222222222,
+            "ci_95": [
+              0.042735042735042736,
+              0.5173076923076911
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": -0.21367521367521367,
+            "ci_95": [
+              -3.111965811965812,
+              3.218162393162392
+            ]
+          }
+        },
+        "seat10_a7": {
+          "ndcg10": {
+            "mean": 0.16984112993799116,
+            "ci_95": [
+              0.13522645314685117,
+              0.20615545560440324
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.1282051282051282,
+            "ci_95": [
+              0.0,
+              0.37606837606837606
+            ]
+          },
+          "hits_per_100": {
+            "mean": 147.02564102564102,
+            "ci_95": [
+              115.9258547008547,
+              180.04273504273505
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 60.52136752136752,
+            "ci_95": [
+              57.44444444444444,
+              63.60726495726495
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 60.52136752136752,
+            "ci_95": [
+              57.44444444444444,
+              63.60726495726495
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 60.52136752136752,
+            "ci_95": [
+              57.44444444444444,
+              63.60726495726495
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 6.495726495726496,
+            "ci_95": [
+              4.251923076923077,
+              9.072863247863246
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 6.769230769230769,
+            "ci_95": [
+              5.042735042735043,
+              8.807905982905982
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 9.552328332465587e-06,
+            "ci_95": [
+              -0.0015543364277159893,
+              0.001902159255739987
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.1282051282051282,
+            "ci_95": [
+              0.0,
+              0.37606837606837606
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": -0.26495726495726496,
+            "ci_95": [
+              -2.542948717948718,
+              2.3467948717948683
+            ]
+          }
+        },
+        "top10_a3": {
+          "ndcg10": {
+            "mean": 0.12817213605634187,
+            "ci_95": [
+              0.09895162326567933,
+              0.1596163028099522
+            ]
+          },
+          "restored_per_100": {
+            "mean": 2.9401709401709404,
+            "ci_95": [
+              1.5596153846153846,
+              4.568589743589742
+            ]
+          },
+          "hits_per_100": {
+            "mean": 112.3076923076923,
+            "ci_95": [
+              87.64209401709401,
+              139.90405982905983
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 629.1623931623932,
+            "ci_95": [
+              609.9181623931623,
+              647.2185897435897
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 955.8717948717949,
+            "ci_95": [
+              949.7162393162394,
+              962.025641025641
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 53.94017094017094,
+            "ci_95": [
+              41.21752136752137,
+              68.6301282051282
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 88.93162393162393,
+            "ci_95": [
+              69.45619658119658,
+              110.88739316239315
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -0.04165944155331684,
+            "ci_95": [
+              -0.0652028102973877,
+              -0.019154825524371786
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 2.9401709401709404,
+            "ci_95": [
+              1.5596153846153846,
+              4.568589743589742
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": -34.98290598290598,
+            "ci_95": [
+              -51.2423076923077,
+              -18.54444444444446
+            ]
+          }
+        },
+        "seat10_a3_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.0015616097369302885,
+            "ci_95": [
+              -0.00018974155591294006,
+              0.0035979608444005624
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.5641025641025641,
+            "ci_95": [
+              -1.3076923076923077,
+              0.0728632478632467
+            ]
+          },
+          "hits_per_100": {
+            "mean": 2.1880341880341883,
+            "ci_95": [
+              -0.4232905982905983,
+              5.1799145299145275
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 19.871794871794872,
+            "ci_95": [
+              17.619017094017096,
+              22.201068376068374
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 19.871794871794872,
+            "ci_95": [
+              17.619017094017096,
+              22.201068376068374
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a3_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.0009225300009570833,
+            "ci_95": [
+              -0.00042278313693601893,
+              0.0025054931404223145
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.6324786324786325,
+            "ci_95": [
+              -1.2564102564102564,
+              -0.06388888888889006
+            ]
+          },
+          "hits_per_100": {
+            "mean": 1.2393162393162394,
+            "ci_95": [
+              -0.7309829059829059,
+              3.393162393162393
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 18.316239316239315,
+            "ci_95": [
+              16.017094017094017,
+              20.539316239316236
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 18.316239316239315,
+            "ci_95": [
+              16.017094017094017,
+              20.539316239316236
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a5_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.001428383043547461,
+            "ci_95": [
+              -0.0004919743160191948,
+              0.003550708233947508
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.7777777777777778,
+            "ci_95": [
+              -1.5514957264957265,
+              -0.17500000000000115
+            ]
+          },
+          "hits_per_100": {
+            "mean": 1.9572649572649572,
+            "ci_95": [
+              -0.9324786324786324,
+              5.039102564102561
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 10.384615384615385,
+            "ci_95": [
+              7.935683760683761,
+              12.991452991452991
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 10.384615384615385,
+            "ci_95": [
+              7.935683760683761,
+              12.991452991452991
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a5_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.0007893033075742559,
+            "ci_95": [
+              -0.0006635261214072601,
+              0.0024488358333568075
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.8461538461538461,
+            "ci_95": [
+              -1.564102564102564,
+              -0.2222222222222222
+            ]
+          },
+          "hits_per_100": {
+            "mean": 1.0085470085470085,
+            "ci_95": [
+              -1.0386752136752138,
+              3.2869658119658083
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 8.82905982905983,
+            "ci_95": [
+              6.273076923076923,
+              11.697649572649565
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 8.82905982905983,
+            "ci_95": [
+              6.273076923076923,
+              11.697649572649565
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a7_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.001456546660481922,
+            "ci_95": [
+              -0.000276303309361435,
+              0.003285352345341742
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.8717948717948718,
+            "ci_95": [
+              -1.6711538461538462,
+              -0.23931623931623933
+            ]
+          },
+          "hits_per_100": {
+            "mean": 1.9059829059829059,
+            "ci_95": [
+              -0.7480769230769231,
+              4.598717948717946
+            ]
+          },
+          "swaps_per_100": {
+            "mean": -8.452991452991453,
+            "ci_95": [
+              -12.06431623931624,
+              -4.546581196581199
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": -8.452991452991453,
+            "ci_95": [
+              -12.06431623931624,
+              -4.546581196581199
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a7_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.0008174669245087169,
+            "ci_95": [
+              -0.0007998241374646853,
+              0.0024869795924521636
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.9401709401709402,
+            "ci_95": [
+              -1.6837606837606838,
+              -0.28205128205128205
+            ]
+          },
+          "hits_per_100": {
+            "mean": 0.9572649572649573,
+            "ci_95": [
+              -1.3292735042735042,
+              3.2230769230769187
+            ]
+          },
+          "swaps_per_100": {
+            "mean": -10.008547008547009,
+            "ci_95": [
+              -13.688247863247863,
+              -5.741452991453003
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": -10.008547008547009,
+            "ci_95": [
+              -13.688247863247863,
+              -5.741452991453003
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "top10_a3_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": -0.04021244722116739,
+            "ci_95": [
+              -0.06332244755949645,
+              -0.018028271825679384
+            ]
+          },
+          "restored_per_100": {
+            "mean": 1.9401709401709402,
+            "ci_95": [
+              0.627991452991453,
+              3.3720085470085457
+            ]
+          },
+          "hits_per_100": {
+            "mean": -32.81196581196581,
+            "ci_95": [
+              -48.440384615384616,
+              -17.075213675213686
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 31.025641025641026,
+            "ci_95": [
+              28.371581196581197,
+              33.79081196581196
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 560.1880341880342,
+            "ci_95": [
+              541.8324786324786,
+              576.775641025641
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          }
+        },
+        "top10_a3_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": -0.040851526957140595,
+            "ci_95": [
+              -0.0635533354988267,
+              -0.019000655963195116
+            ]
+          },
+          "restored_per_100": {
+            "mean": 1.8717948717948718,
+            "ci_95": [
+              0.7948717948717948,
+              3.1367521367521367
+            ]
+          },
+          "hits_per_100": {
+            "mean": -33.76068376068376,
+            "ci_95": [
+              -48.797435897435896,
+              -18.558760683760692
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 29.47008547008547,
+            "ci_95": [
+              26.77692307692308,
+              32.37200854700855
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 558.6324786324786,
+            "ci_95": [
+              540.5929487179487,
+              575.5698717948718
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          }
+        },
+        "top10_a3_vs_seat10_a3": {
+          "ndcg10": {
+            "mean": -0.041774056958097674,
+            "ci_95": [
+              -0.06416969759335751,
+              -0.0203120211978617
+            ]
+          },
+          "restored_per_100": {
+            "mean": 2.5042735042735043,
+            "ci_95": [
+              1.3117521367521368,
+              3.859188034188033
+            ]
+          },
+          "hits_per_100": {
+            "mean": -35.0,
+            "ci_95": [
+              -49.67606837606838,
+              -19.94017094017094
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 11.153846153846153,
+            "ci_95": [
+              9.76923076923077,
+              12.62029914529914
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 540.3162393162393,
+            "ci_95": [
+              521.3014957264958,
+              557.8403846153847
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          }
+        }
+      },
+      "history_groups": {
+        "low_Q1_Q2": {
+          "users": 45,
+          "requests": 4500,
+          "policies": {
+            "qwen_joint20": {
+              "recovery_events": 51,
+              "net_high_hits_vs_hot": -255,
+              "net_high_hits_vs_same_candidates": -255
+            },
+            "qwen_top2_joint20": {
+              "recovery_events": 51,
+              "net_high_hits_vs_hot": -131,
+              "net_high_hits_vs_same_candidates": -131
+            },
+            "seat10_a3": {
+              "recovery_events": 26,
+              "net_high_hits_vs_hot": -103,
+              "net_high_hits_vs_same_candidates": -103
+            },
+            "seat10_a5": {
+              "recovery_events": 14,
+              "net_high_hits_vs_hot": -82,
+              "net_high_hits_vs_same_candidates": -82
+            },
+            "seat10_a7": {
+              "recovery_events": 5,
+              "net_high_hits_vs_hot": -78,
+              "net_high_hits_vs_same_candidates": -78
+            },
+            "top10_a3": {
+              "recovery_events": 159,
+              "net_high_hits_vs_hot": -2433,
+              "net_high_hits_vs_same_candidates": -2433
+            }
+          }
+        },
+        "high_Q4_Q5": {
+          "users": 49,
+          "requests": 4900,
+          "policies": {
+            "qwen_joint20": {
+              "recovery_events": 43,
+              "net_high_hits_vs_hot": 55,
+              "net_high_hits_vs_same_candidates": 53
+            },
+            "qwen_top2_joint20": {
+              "recovery_events": 60,
+              "net_high_hits_vs_hot": 73,
+              "net_high_hits_vs_same_candidates": 71
+            },
+            "seat10_a3": {
+              "recovery_events": 25,
+              "net_high_hits_vs_hot": 103,
+              "net_high_hits_vs_same_candidates": 101
+            },
+            "seat10_a5": {
+              "recovery_events": 12,
+              "net_high_hits_vs_hot": 51,
+              "net_high_hits_vs_same_candidates": 49
+            },
+            "seat10_a7": {
+              "recovery_events": 9,
+              "net_high_hits_vs_hot": 38,
+              "net_high_hits_vs_same_candidates": 36
+            },
+            "top10_a3": {
+              "recovery_events": 140,
+              "net_high_hits_vs_hot": -895,
+              "net_high_hits_vs_same_candidates": -897
+            }
+          }
+        }
+      },
+      "verdicts": {
+        "seat10_a3": {
+          "recovery_target_met": false,
+          "quality_target_met": true,
+          "joint_target_met": false
+        },
+        "seat10_a5": {
+          "recovery_target_met": false,
+          "quality_target_met": true,
+          "joint_target_met": false
+        },
+        "seat10_a7": {
+          "recovery_target_met": false,
+          "quality_target_met": true,
+          "joint_target_met": false
+        },
+        "top10_a3": {
+          "recovery_target_met": true,
+          "quality_target_met": false,
+          "joint_target_met": false
+        }
+      }
+    },
+    {
+      "scope": "Calibration v4 hybrid-prior exploration",
+      "confirmation_evaluated": false,
+      "epsilon": 1.0,
+      "statistics": {
+        "hot_original": {
+          "ndcg10": {
+            "mean": 0.18401694609122168,
+            "ci_95": [
+              0.14634617397827246,
+              0.22397148551230997
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hits_per_100": {
+            "mean": 162.53846153846155,
+            "ci_95": [
+              128.02905982905983,
+              198.35341880341878
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 0.6068376068376068,
+            "ci_95": [
+              0.042735042735042736,
+              1.3675213675213675
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 0.6581196581196581,
+            "ci_95": [
+              0.042735042735042736,
+              1.5128205128205128
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 1.3504273504273505,
+            "ci_95": [
+              0.080982905982906,
+              3.2613247863247827
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.39316239316239315,
+            "ci_95": [
+              0.012606837606837621,
+              0.9658119658119658
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 0.03418803418803419,
+            "ci_95": [
+              0.0,
+              0.11965811965811966
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "qwen_original": {
+          "ndcg10": {
+            "mean": 0.18403892186797818,
+            "ci_95": [
+              0.1463490287572301,
+              0.22398439998854694
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hits_per_100": {
+            "mean": 162.57264957264957,
+            "ci_95": [
+              128.07222222222222,
+              198.41047008547005
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 2.1975776756516575e-05,
+            "ci_95": [
+              0.0,
+              7.728660054280539e-05
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 0.03418803418803419,
+            "ci_95": [
+              0.0,
+              0.11965811965811966
+            ]
+          }
+        },
+        "qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.1824922640016108,
+            "ci_95": [
+              0.14492755639932217,
+              0.22179753976683675
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.5213675213675214,
+            "ci_95": [
+              0.06837606837606838,
+              1.1326923076923066
+            ]
+          },
+          "hits_per_100": {
+            "mean": 160.35897435897436,
+            "ci_95": [
+              125.97735042735043,
+              196.36816239316238
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 70.84615384615384,
+            "ci_95": [
+              67.07200854700855,
+              74.4241452991453
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 70.84615384615384,
+            "ci_95": [
+              67.07200854700855,
+              74.4241452991453
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 70.84615384615384,
+            "ci_95": [
+              67.07200854700855,
+              74.4241452991453
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 6.6068376068376065,
+            "ci_95": [
+              3.679273504273504,
+              10.004487179487178
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 8.820512820512821,
+            "ci_95": [
+              6.332905982905983,
+              11.5258547008547
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -0.001524682089610877,
+            "ci_95": [
+              -0.0034363334393363986,
+              0.0005348678011601683
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.5213675213675214,
+            "ci_95": [
+              0.06837606837606838,
+              1.1326923076923066
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": -2.1794871794871793,
+            "ci_95": [
+              -4.838034188034188,
+              0.8901709401709332
+            ]
+          }
+        },
+        "qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.18361038829374038,
+            "ci_95": [
+              0.14598403036220017,
+              0.2225791670936101
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.7948717948717948,
+            "ci_95": [
+              0.20064102564102565,
+              1.5128205128205128
+            ]
+          },
+          "hits_per_100": {
+            "mean": 162.008547008547,
+            "ci_95": [
+              127.10064102564102,
+              198.28119658119653
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 72.76068376068376,
+            "ci_95": [
+              69.0724358974359,
+              76.17094017094017
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 72.76068376068376,
+            "ci_95": [
+              69.0724358974359,
+              76.17094017094017
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 72.76068376068376,
+            "ci_95": [
+              69.0724358974359,
+              76.17094017094017
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 8.427350427350428,
+            "ci_95": [
+              5.11068376068376,
+              12.40619658119658
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 8.991452991452991,
+            "ci_95": [
+              6.52991452991453,
+              11.770085470085466
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -0.00040655779748129426,
+            "ci_95": [
+              -0.0024597310274382177,
+              0.00184522062137041
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.7948717948717948,
+            "ci_95": [
+              0.20064102564102565,
+              1.5128205128205128
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": -0.5299145299145299,
+            "ci_95": [
+              -3.41025641025641,
+              3.0175213675213652
+            ]
+          }
+        },
+        "seat10_a3": {
+          "ndcg10": {
+            "mean": 0.18527908106024837,
+            "ci_95": [
+              0.1477352933653147,
+              0.22469954330653982
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.18803418803418803,
+            "ci_95": [
+              0.03418803418803419,
+              0.42735042735042733
+            ]
+          },
+          "hits_per_100": {
+            "mean": 164.3846153846154,
+            "ci_95": [
+              129.02670940170938,
+              199.7514957264957
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 89.15384615384616,
+            "ci_95": [
+              87.04636752136751,
+              90.99594017094017
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 89.15384615384616,
+            "ci_95": [
+              87.04636752136751,
+              90.99594017094017
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 89.15384615384616,
+            "ci_95": [
+              87.04636752136751,
+              90.99594017094017
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 12.726495726495726,
+            "ci_95": [
+              8.213675213675213,
+              17.75705128205128
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 10.914529914529915,
+            "ci_95": [
+              8.05491452991453,
+              14.08675213675213
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 0.0012621349690267111,
+            "ci_95": [
+              -0.001545817338539349,
+              0.004565037275015893
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.18803418803418803,
+            "ci_95": [
+              0.03418803418803419,
+              0.42735042735042733
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 1.8461538461538463,
+            "ci_95": [
+              -2.12008547008547,
+              6.608974358974347
+            ]
+          }
+        },
+        "seat10_a5": {
+          "ndcg10": {
+            "mean": 0.18467410547334462,
+            "ci_95": [
+              0.1472167959573222,
+              0.2245476174990671
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.017094017094017096,
+            "ci_95": [
+              0.0,
+              0.07692307692307693
+            ]
+          },
+          "hits_per_100": {
+            "mean": 163.4188034188034,
+            "ci_95": [
+              128.23333333333332,
+              198.67115384615386
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 78.33333333333333,
+            "ci_95": [
+              75.13675213675214,
+              81.2991452991453
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 78.33333333333333,
+            "ci_95": [
+              75.13675213675214,
+              81.2991452991453
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 78.33333333333333,
+            "ci_95": [
+              75.13675213675214,
+              81.2991452991453
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 10.2991452991453,
+            "ci_95": [
+              6.465598290598291,
+              14.638675213675203
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 9.452991452991453,
+            "ci_95": [
+              6.87991452991453,
+              12.337820512820512
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 0.0006571593821229506,
+            "ci_95": [
+              -0.001963575602392011,
+              0.003769618949717879
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.017094017094017096,
+            "ci_95": [
+              0.0,
+              0.07692307692307693
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 0.8803418803418803,
+            "ci_95": [
+              -2.735042735042735,
+              5.167735042735037
+            ]
+          }
+        },
+        "seat10_a7": {
+          "ndcg10": {
+            "mean": 0.18465302050746085,
+            "ci_95": [
+              0.14734535735075682,
+              0.22469764588154045
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hits_per_100": {
+            "mean": 163.22222222222223,
+            "ci_95": [
+              127.97799145299145,
+              198.34038461538458
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 58.888888888888886,
+            "ci_95": [
+              53.992948717948714,
+              63.54017094017093
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 58.888888888888886,
+            "ci_95": [
+              53.992948717948714,
+              63.54017094017093
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 58.888888888888886,
+            "ci_95": [
+              53.992948717948714,
+              63.54017094017093
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 7.854700854700854,
+            "ci_95": [
+              4.717948717948718,
+              11.62884615384615
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 7.205128205128205,
+            "ci_95": [
+              4.991025641025641,
+              9.611752136752132
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 0.0006360744162391646,
+            "ci_95": [
+              -0.0014993345203652023,
+              0.0031330179033561027
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 0.6837606837606838,
+            "ci_95": [
+              -2.2955128205128204,
+              4.119658119658119
+            ]
+          }
+        },
+        "top10_a3": {
+          "ndcg10": {
+            "mean": 0.1473115294116131,
+            "ci_95": [
+              0.11513557277611289,
+              0.18182342136876473
+            ]
+          },
+          "restored_per_100": {
+            "mean": 2.247863247863248,
+            "ci_95": [
+              0.9824786324786325,
+              3.786324786324786
+            ]
+          },
+          "hits_per_100": {
+            "mean": 129.52991452991452,
+            "ci_95": [
+              101.61688034188035,
+              159.46196581196583
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 630.9316239316239,
+            "ci_95": [
+              607.8611111111111,
+              652.7059829059829
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 954.8888888888889,
+            "ci_95": [
+              946.875,
+              962.6200854700854
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 66.14529914529915,
+            "ci_95": [
+              50.547435897435896,
+              83.66794871794866
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 99.1880341880342,
+            "ci_95": [
+              75.73803418803419,
+              124.45491452991449
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -0.03670541667960857,
+            "ci_95": [
+              -0.06138472173289116,
+              -0.011126667106100304
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 2.247863247863248,
+            "ci_95": [
+              0.9824786324786325,
+              3.786324786324786
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": -33.00854700854701,
+            "ci_95": [
+              -50.51217948717949,
+              -14.888034188034194
+            ]
+          }
+        },
+        "seat10_a3_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.002786817058637588,
+            "ci_95": [
+              0.0003697814835987614,
+              0.0056650232271852185
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.3333333333333333,
+            "ci_95": [
+              -0.8978632478632478,
+              0.10256410256410256
+            ]
+          },
+          "hits_per_100": {
+            "mean": 4.0256410256410255,
+            "ci_95": [
+              0.3715811965811966,
+              8.325641025641021
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 18.307692307692307,
+            "ci_95": [
+              15.382905982905983,
+              21.39316239316239
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 18.307692307692307,
+            "ci_95": [
+              15.382905982905983,
+              21.39316239316239
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a3_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.0016686927665080051,
+            "ci_95": [
+              -0.0006789867746828378,
+              0.004178435503217697
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.6068376068376068,
+            "ci_95": [
+              -1.264957264957265,
+              -0.1111111111111111
+            ]
+          },
+          "hits_per_100": {
+            "mean": 2.376068376068376,
+            "ci_95": [
+              -1.0044871794871795,
+              5.838034188034185
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 16.39316239316239,
+            "ci_95": [
+              13.670726495726495,
+              19.060256410256407
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 16.39316239316239,
+            "ci_95": [
+              13.670726495726495,
+              19.060256410256407
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a5_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.0021818414717338273,
+            "ci_95": [
+              -0.00029324594542538563,
+              0.0049644202062000126
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.5042735042735043,
+            "ci_95": [
+              -1.102991452991453,
+              -0.05128205128205128
+            ]
+          },
+          "hits_per_100": {
+            "mean": 3.0598290598290596,
+            "ci_95": [
+              -0.7143162393162392,
+              7.231623931623927
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 7.487179487179487,
+            "ci_95": [
+              4.038247863247864,
+              11.248290598290597
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 7.487179487179487,
+            "ci_95": [
+              4.038247863247864,
+              11.248290598290597
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a5_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.0010637171796042447,
+            "ci_95": [
+              -0.0012043760185036494,
+              0.003470891493114389
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.7777777777777778,
+            "ci_95": [
+              -1.4916666666666667,
+              -0.1794871794871795
+            ]
+          },
+          "hits_per_100": {
+            "mean": 1.4102564102564104,
+            "ci_95": [
+              -1.962179487179487,
+              4.8168803418803385
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 5.572649572649572,
+            "ci_95": [
+              2.148931623931624,
+              9.0
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 5.572649572649572,
+            "ci_95": [
+              2.148931623931624,
+              9.0
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a7_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.0021607565058500413,
+            "ci_95": [
+              -0.00010673165268316005,
+              0.004787784777403942
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.5213675213675214,
+            "ci_95": [
+              -1.1326923076923077,
+              -0.06837606837606838
+            ]
+          },
+          "hits_per_100": {
+            "mean": 2.8632478632478633,
+            "ci_95": [
+              -0.6211538461538461,
+              6.64957264957265
+            ]
+          },
+          "swaps_per_100": {
+            "mean": -11.957264957264957,
+            "ci_95": [
+              -17.244230769230768,
+              -6.405769230769232
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": -11.957264957264957,
+            "ci_95": [
+              -17.244230769230768,
+              -6.405769230769232
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a7_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.0010426322137204588,
+            "ci_95": [
+              -0.0011299271211825182,
+              0.003368097759374439
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.7948717948717948,
+            "ci_95": [
+              -1.5128205128205128,
+              -0.20064102564102682
+            ]
+          },
+          "hits_per_100": {
+            "mean": 1.2136752136752136,
+            "ci_95": [
+              -1.9064102564102563,
+              4.372008547008546
+            ]
+          },
+          "swaps_per_100": {
+            "mean": -13.871794871794872,
+            "ci_95": [
+              -19.1758547008547,
+              -8.439529914529919
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": -13.871794871794872,
+            "ci_95": [
+              -19.1758547008547,
+              -8.439529914529919
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "top10_a3_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": -0.03518073458999769,
+            "ci_95": [
+              -0.059950040159328796,
+              -0.009858975009967848
+            ]
+          },
+          "restored_per_100": {
+            "mean": 1.7264957264957266,
+            "ci_95": [
+              0.6239316239316239,
+              3.1196581196581197
+            ]
+          },
+          "hits_per_100": {
+            "mean": -30.82905982905983,
+            "ci_95": [
+              -48.24465811965812,
+              -13.431623931623955
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 29.153846153846153,
+            "ci_95": [
+              25.575854700854702,
+              32.92799145299145
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 560.0854700854701,
+            "ci_95": [
+              539.4651709401709,
+              579.5561965811966
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          }
+        },
+        "top10_a3_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": -0.03629885888212727,
+            "ci_95": [
+              -0.0608020099220983,
+              -0.011337434181695319
+            ]
+          },
+          "restored_per_100": {
+            "mean": 1.452991452991453,
+            "ci_95": [
+              0.5083333333333333,
+              2.6927350427350403
+            ]
+          },
+          "hits_per_100": {
+            "mean": -32.47863247863248,
+            "ci_95": [
+              -49.38183760683761,
+              -15.683333333333335
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 27.23931623931624,
+            "ci_95": [
+              23.82905982905983,
+              30.9275641025641
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 558.1709401709402,
+            "ci_95": [
+              537.1004273504274,
+              577.9373931623932
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          }
+        },
+        "top10_a3_vs_seat10_a3": {
+          "ndcg10": {
+            "mean": -0.03796755164863527,
+            "ci_95": [
+              -0.06205952656359107,
+              -0.013861310255724357
+            ]
+          },
+          "restored_per_100": {
+            "mean": 2.0598290598290596,
+            "ci_95": [
+              0.8888888888888888,
+              3.4920940170940136
+            ]
+          },
+          "hits_per_100": {
+            "mean": -34.85470085470085,
+            "ci_95": [
+              -50.94871794871795,
+              -18.213034188034214
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 10.846153846153847,
+            "ci_95": [
+              9.004059829059829,
+              12.953632478632475
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 541.7777777777778,
+            "ci_95": [
+              519.5452991452992,
+              562.4002136752136
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          }
+        }
+      },
+      "history_groups": {
+        "low_Q1_Q2": {
+          "users": 45,
+          "requests": 4500,
+          "policies": {
+            "qwen_joint20": {
+              "recovery_events": 43,
+              "net_high_hits_vs_hot": -281,
+              "net_high_hits_vs_same_candidates": -281
+            },
+            "qwen_top2_joint20": {
+              "recovery_events": 56,
+              "net_high_hits_vs_hot": -114,
+              "net_high_hits_vs_same_candidates": -114
+            },
+            "seat10_a3": {
+              "recovery_events": 16,
+              "net_high_hits_vs_hot": -35,
+              "net_high_hits_vs_same_candidates": -35
+            },
+            "seat10_a5": {
+              "recovery_events": 2,
+              "net_high_hits_vs_hot": -33,
+              "net_high_hits_vs_same_candidates": -33
+            },
+            "seat10_a7": {
+              "recovery_events": 0,
+              "net_high_hits_vs_hot": -28,
+              "net_high_hits_vs_same_candidates": -28
+            },
+            "top10_a3": {
+              "recovery_events": 155,
+              "net_high_hits_vs_hot": -2586,
+              "net_high_hits_vs_same_candidates": -2586
+            }
+          }
+        },
+        "high_Q4_Q5": {
+          "users": 49,
+          "requests": 4900,
+          "policies": {
+            "qwen_joint20": {
+              "recovery_events": 13,
+              "net_high_hits_vs_hot": 99,
+              "net_high_hits_vs_same_candidates": 96
+            },
+            "qwen_top2_joint20": {
+              "recovery_events": 18,
+              "net_high_hits_vs_hot": 134,
+              "net_high_hits_vs_same_candidates": 131
+            },
+            "seat10_a3": {
+              "recovery_events": 4,
+              "net_high_hits_vs_hot": 266,
+              "net_high_hits_vs_same_candidates": 263
+            },
+            "seat10_a5": {
+              "recovery_events": 0,
+              "net_high_hits_vs_hot": 147,
+              "net_high_hits_vs_same_candidates": 144
+            },
+            "seat10_a7": {
+              "recovery_events": 0,
+              "net_high_hits_vs_hot": 137,
+              "net_high_hits_vs_same_candidates": 134
+            },
+            "top10_a3": {
+              "recovery_events": 26,
+              "net_high_hits_vs_hot": -621,
+              "net_high_hits_vs_same_candidates": -624
+            }
+          }
+        }
+      },
+      "verdicts": {
+        "seat10_a3": {
+          "recovery_target_met": false,
+          "quality_target_met": true,
+          "joint_target_met": false
+        },
+        "seat10_a5": {
+          "recovery_target_met": false,
+          "quality_target_met": true,
+          "joint_target_met": false
+        },
+        "seat10_a7": {
+          "recovery_target_met": false,
+          "quality_target_met": true,
+          "joint_target_met": false
+        },
+        "top10_a3": {
+          "recovery_target_met": true,
+          "quality_target_met": false,
+          "joint_target_met": false
+        }
+      }
+    },
+    {
+      "scope": "Calibration v4 hybrid-prior exploration",
+      "confirmation_evaluated": false,
+      "epsilon": 2.0,
+      "statistics": {
+        "hot_original": {
+          "ndcg10": {
+            "mean": 0.18609060973046007,
+            "ci_95": [
+              0.14775580808681604,
+              0.22685790067380443
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hits_per_100": {
+            "mean": 165.0940170940171,
+            "ci_95": [
+              130.06944444444443,
+              202.49743589743588
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 0.20512820512820512,
+            "ci_95": [
+              0.0,
+              0.5470085470085471
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 0.20512820512820512,
+            "ci_95": [
+              0.0,
+              0.5470085470085471
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 0.28205128205128205,
+            "ci_95": [
+              0.0,
+              0.7350427350427351
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.05128205128205128,
+            "ci_95": [
+              0.0,
+              0.1794871794871795
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 0.008547008547008548,
+            "ci_95": [
+              0.0,
+              0.05128205128205128
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "qwen_original": {
+          "ndcg10": {
+            "mean": 0.1860960474046651,
+            "ci_95": [
+              0.14775580808681604,
+              0.22686048356905184
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hits_per_100": {
+            "mean": 165.10256410256412,
+            "ci_95": [
+              130.0784188034188,
+              202.49743589743588
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 5.437674205038607e-06,
+            "ci_95": [
+              0.0,
+              3.262604523023164e-05
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 0.008547008547008548,
+            "ci_95": [
+              0.0,
+              0.05128205128205128
+            ]
+          }
+        },
+        "qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.1843654865355979,
+            "ci_95": [
+              0.14647801498135668,
+              0.2245543303307592
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.11965811965811966,
+            "ci_95": [
+              0.008547008547008548,
+              0.3076923076923077
+            ]
+          },
+          "hits_per_100": {
+            "mean": 162.8803418803419,
+            "ci_95": [
+              127.53504273504274,
+              199.38504273504273
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 71.34188034188034,
+            "ci_95": [
+              66.51175213675214,
+              75.64230769230768
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 71.34188034188034,
+            "ci_95": [
+              66.51175213675214,
+              75.64230769230768
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 71.34188034188034,
+            "ci_95": [
+              66.51175213675214,
+              75.64230769230768
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 6.641025641025641,
+            "ci_95": [
+              3.4912393162393163,
+              10.51324786324786
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 8.863247863247864,
+            "ci_95": [
+              5.802991452991453,
+              12.227136752136747
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -0.001725123194862181,
+            "ci_95": [
+              -0.004414024791995321,
+              0.0008827669315141325
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.11965811965811966,
+            "ci_95": [
+              0.008547008547008548,
+              0.3076923076923077
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": -2.213675213675214,
+            "ci_95": [
+              -5.581196581196581,
+              1.3679487179487158
+            ]
+          }
+        },
+        "qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.18589649256844076,
+            "ci_95": [
+              0.14771290896126943,
+              0.22619004703786388
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.3162393162393162,
+            "ci_95": [
+              0.042735042735042736,
+              0.6923076923076923
+            ]
+          },
+          "hits_per_100": {
+            "mean": 165.2136752136752,
+            "ci_95": [
+              129.432905982906,
+              202.47692307692304
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 73.0,
+            "ci_95": [
+              68.5326923076923,
+              77.37649572649572
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 73.0,
+            "ci_95": [
+              68.5326923076923,
+              77.37649572649572
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 73.0,
+            "ci_95": [
+              68.5326923076923,
+              77.37649572649572
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 8.923076923076923,
+            "ci_95": [
+              5.140811965811967,
+              13.599572649572643
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 8.811965811965813,
+            "ci_95": [
+              5.82457264957265,
+              12.179487179487179
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -0.00019411716201928492,
+            "ci_95": [
+              -0.0030015274380862564,
+              0.0027518362551327627
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.3162393162393162,
+            "ci_95": [
+              0.042735042735042736,
+              0.6923076923076923
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 0.11965811965811966,
+            "ci_95": [
+              -3.6166666666666667,
+              4.235256410256409
+            ]
+          }
+        },
+        "seat10_a3": {
+          "ndcg10": {
+            "mean": 0.18768331873377944,
+            "ci_95": [
+              0.14970880182581675,
+              0.22785105456580346
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.02564102564102564,
+            "ci_95": [
+              0.0,
+              0.10256410256410256
+            ]
+          },
+          "hits_per_100": {
+            "mean": 167.84615384615384,
+            "ci_95": [
+              132.05277777777778,
+              203.94957264957264
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 89.05982905982906,
+            "ci_95": [
+              86.10619658119658,
+              91.78226495726496
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 89.05982905982906,
+            "ci_95": [
+              86.10619658119658,
+              91.78226495726496
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 89.05982905982906,
+            "ci_95": [
+              86.10619658119658,
+              91.78226495726496
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 13.871794871794872,
+            "ci_95": [
+              8.670299145299145,
+              19.899572649572637
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 11.128205128205128,
+            "ci_95": [
+              7.632478632478633,
+              14.897863247863246
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 0.0015927090033194106,
+            "ci_95": [
+              -0.0018881207106209563,
+              0.005525842689480504
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.02564102564102564,
+            "ci_95": [
+              0.0,
+              0.10256410256410256
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 2.752136752136752,
+            "ci_95": [
+              -2.0044871794871795,
+              8.359829059829055
+            ]
+          }
+        },
+        "seat10_a5": {
+          "ndcg10": {
+            "mean": 0.1871833293701218,
+            "ci_95": [
+              0.14935430520993104,
+              0.22719848599830283
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hits_per_100": {
+            "mean": 167.05128205128204,
+            "ci_95": [
+              131.12713675213675,
+              202.7224358974359
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 78.12820512820512,
+            "ci_95": [
+              73.96089743589744,
+              82.09487179487179
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 78.12820512820512,
+            "ci_95": [
+              73.96089743589744,
+              82.09487179487179
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 78.12820512820512,
+            "ci_95": [
+              73.96089743589744,
+              82.09487179487179
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 11.188034188034187,
+            "ci_95": [
+              6.657692307692308,
+              16.17542735042735
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 9.239316239316238,
+            "ci_95": [
+              6.204700854700855,
+              12.726923076923073
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 0.0010927196396617498,
+            "ci_95": [
+              -0.002406459146181509,
+              0.004683223799610422
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 1.9572649572649572,
+            "ci_95": [
+              -2.513247863247863,
+              6.96709401709401
+            ]
+          }
+        },
+        "seat10_a7": {
+          "ndcg10": {
+            "mean": 0.18674059039127916,
+            "ci_95": [
+              0.14902099341044878,
+              0.22714368160398324
+            ]
+          },
+          "restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "hits_per_100": {
+            "mean": 166.13675213675214,
+            "ci_95": [
+              129.92115384615383,
+              201.9997863247863
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 58.11965811965812,
+            "ci_95": [
+              52.24786324786325,
+              63.936538461538454
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 58.11965811965812,
+            "ci_95": [
+              52.24786324786325,
+              63.936538461538454
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 58.11965811965812,
+            "ci_95": [
+              52.24786324786325,
+              63.936538461538454
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 8.247863247863247,
+            "ci_95": [
+              4.682905982905983,
+              12.363461538461538
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 7.213675213675214,
+            "ci_95": [
+              4.555555555555555,
+              10.209615384615383
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": 0.0006499806608191366,
+            "ci_95": [
+              -0.002075051279335393,
+              0.003648215502011508
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": 1.0427350427350428,
+            "ci_95": [
+              -2.619871794871795,
+              4.966239316239314
+            ]
+          }
+        },
+        "top10_a3": {
+          "ndcg10": {
+            "mean": 0.15224737622494527,
+            "ci_95": [
+              0.11919384553654651,
+              0.18728849159648575
+            ]
+          },
+          "restored_per_100": {
+            "mean": 1.4102564102564104,
+            "ci_95": [
+              0.5128205128205128,
+              2.6198717948717936
+            ]
+          },
+          "hits_per_100": {
+            "mean": 133.63247863247864,
+            "ci_95": [
+              104.67713675213676,
+              164.7655982905983
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 630.2136752136752,
+            "ci_95": [
+              604.7384615384615,
+              654.0202991452991
+            ]
+          },
+          "changed_positions_per_100": {
+            "mean": 954.0854700854701,
+            "ci_95": [
+              945.0431623931623,
+              962.5162393162393
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          },
+          "added_high_films_per_100": {
+            "mean": 68.90598290598291,
+            "ci_95": [
+              52.3698717948718,
+              87.10277777777776
+            ]
+          },
+          "removed_high_films_per_100": {
+            "mean": 100.37606837606837,
+            "ci_95": [
+              75.33653846153847,
+              127.1239316239316
+            ]
+          },
+          "delta_ndcg10": {
+            "mean": -0.033843233505514776,
+            "ci_95": [
+              -0.05960635766254543,
+              -0.007251834809912852
+            ]
+          },
+          "delta_restored_per_100": {
+            "mean": 1.4102564102564104,
+            "ci_95": [
+              0.5128205128205128,
+              2.6198717948717936
+            ]
+          },
+          "delta_hits_per_100": {
+            "mean": -31.46153846153846,
+            "ci_95": [
+              -50.324786324786324,
+              -12.839529914529928
+            ]
+          }
+        },
+        "seat10_a3_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.0033178321981815915,
+            "ci_95": [
+              0.0005436037856104461,
+              0.006477188291568186
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.09401709401709402,
+            "ci_95": [
+              -0.2564102564102564,
+              0.008547008547008548
+            ]
+          },
+          "hits_per_100": {
+            "mean": 4.965811965811966,
+            "ci_95": [
+              0.6963675213675213,
+              9.722863247863243
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 17.71794871794872,
+            "ci_95": [
+              13.76923076923077,
+              22.004487179487178
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 17.71794871794872,
+            "ci_95": [
+              13.76923076923077,
+              22.004487179487178
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a3_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.0017868261653386955,
+            "ci_95": [
+              -0.0011599156926560702,
+              0.004872815257996666
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.2905982905982906,
+            "ci_95": [
+              -0.6626068376068376,
+              -0.02564102564102564
+            ]
+          },
+          "hits_per_100": {
+            "mean": 2.6324786324786325,
+            "ci_95": [
+              -1.7579059829059829,
+              7.030128205128204
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 16.05982905982906,
+            "ci_95": [
+              12.555128205128206,
+              19.799358974358974
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 16.05982905982906,
+            "ci_95": [
+              12.555128205128206,
+              19.799358974358974
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a5_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.002817842834523931,
+            "ci_95": [
+              4.782593012138925e-05,
+              0.00591996273356068
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.11965811965811966,
+            "ci_95": [
+              -0.3076923076923077,
+              -0.008547008547008548
+            ]
+          },
+          "hits_per_100": {
+            "mean": 4.170940170940171,
+            "ci_95": [
+              -0.15833333333333333,
+              8.902777777777771
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 6.786324786324786,
+            "ci_95": [
+              2.233974358974359,
+              11.424145299145293
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 6.786324786324786,
+            "ci_95": [
+              2.233974358974359,
+              11.424145299145293
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a5_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.0012868368016810347,
+            "ci_95": [
+              -0.0014471751167107428,
+              0.004190866784074937
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.3162393162393162,
+            "ci_95": [
+              -0.6923076923076923,
+              -0.042735042735042736
+            ]
+          },
+          "hits_per_100": {
+            "mean": 1.8376068376068375,
+            "ci_95": [
+              -2.1196581196581197,
+              6.0085470085470085
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 5.128205128205129,
+            "ci_95": [
+              0.9995726495726496,
+              9.32606837606837
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 5.128205128205129,
+            "ci_95": [
+              0.9995726495726496,
+              9.32606837606837
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a7_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": 0.0023751038556813174,
+            "ci_95": [
+              -0.00026691046904664503,
+              0.005388520872667866
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.11965811965811966,
+            "ci_95": [
+              -0.3076923076923077,
+              -0.008547008547008548
+            ]
+          },
+          "hits_per_100": {
+            "mean": 3.2564102564102564,
+            "ci_95": [
+              -0.6585470085470085,
+              7.713888888888888
+            ]
+          },
+          "swaps_per_100": {
+            "mean": -13.222222222222221,
+            "ci_95": [
+              -19.51816239316239,
+              -6.554700854700859
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": -13.222222222222221,
+            "ci_95": [
+              -19.51816239316239,
+              -6.554700854700859
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "seat10_a7_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": 0.0008440978228384215,
+            "ci_95": [
+              -0.0018313095786732577,
+              0.0037442406831005768
+            ]
+          },
+          "restored_per_100": {
+            "mean": -0.3162393162393162,
+            "ci_95": [
+              -0.6923076923076923,
+              -0.042735042735042736
+            ]
+          },
+          "hits_per_100": {
+            "mean": 0.9230769230769231,
+            "ci_95": [
+              -2.932051282051282,
+              4.919017094017093
+            ]
+          },
+          "swaps_per_100": {
+            "mean": -14.88034188034188,
+            "ci_95": [
+              -21.158760683760683,
+              -8.589316239316242
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": -14.88034188034188,
+            "ci_95": [
+              -21.158760683760683,
+              -8.589316239316242
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "top10_a3_vs_qwen_joint20": {
+          "ndcg10": {
+            "mean": -0.0321181103106526,
+            "ci_95": [
+              -0.0577777008041833,
+              -0.006453845120058989
+            ]
+          },
+          "restored_per_100": {
+            "mean": 1.2905982905982907,
+            "ci_95": [
+              0.42735042735042733,
+              2.448931623931623
+            ]
+          },
+          "hits_per_100": {
+            "mean": -29.247863247863247,
+            "ci_95": [
+              -47.996367521367524,
+              -10.519658119658128
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 28.65811965811966,
+            "ci_95": [
+              24.357692307692307,
+              33.488247863247835
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 558.8717948717949,
+            "ci_95": [
+              535.7846153846153,
+              580.5485042735042
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          }
+        },
+        "top10_a3_vs_qwen_top2_joint20": {
+          "ndcg10": {
+            "mean": -0.03364911634349549,
+            "ci_95": [
+              -0.05945797160961731,
+              -0.007884393071960198
+            ]
+          },
+          "restored_per_100": {
+            "mean": 1.0940170940170941,
+            "ci_95": [
+              0.29465811965811967,
+              2.230769230769231
+            ]
+          },
+          "hits_per_100": {
+            "mean": -31.581196581196583,
+            "ci_95": [
+              -49.801923076923075,
+              -14.302777777777782
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 27.0,
+            "ci_95": [
+              22.623504273504274,
+              31.46730769230768
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 557.2136752136752,
+            "ci_95": [
+              533.4502136752137,
+              579.0141025641025
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          }
+        },
+        "top10_a3_vs_seat10_a3": {
+          "ndcg10": {
+            "mean": -0.03543594250883419,
+            "ci_95": [
+              -0.06057276660496165,
+              -0.011239039214340793
+            ]
+          },
+          "restored_per_100": {
+            "mean": 1.3846153846153846,
+            "ci_95": [
+              0.4997863247863248,
+              2.573504273504269
+            ]
+          },
+          "hits_per_100": {
+            "mean": -34.21367521367522,
+            "ci_95": [
+              -51.45854700854701,
+              -16.794444444444448
+            ]
+          },
+          "swaps_per_100": {
+            "mean": 10.94017094017094,
+            "ci_95": [
+              8.217735042735042,
+              13.893803418803415
+            ]
+          },
+          "replacement_films_per_100": {
+            "mean": 541.1538461538462,
+            "ci_95": [
+              516.190170940171,
+              563.8589743589743
+            ]
+          },
+          "first9_changed_per_100": {
+            "mean": 100.0,
+            "ci_95": [
+              100.0,
+              100.0
+            ]
+          }
+        }
+      },
+      "history_groups": {
+        "low_Q1_Q2": {
+          "users": 45,
+          "requests": 4500,
+          "policies": {
+            "qwen_joint20": {
+              "recovery_events": 11,
+              "net_high_hits_vs_hot": -307,
+              "net_high_hits_vs_same_candidates": -307
+            },
+            "qwen_top2_joint20": {
+              "recovery_events": 22,
+              "net_high_hits_vs_hot": -67,
+              "net_high_hits_vs_same_candidates": -67
+            },
+            "seat10_a3": {
+              "recovery_events": 2,
+              "net_high_hits_vs_hot": 53,
+              "net_high_hits_vs_same_candidates": 53
+            },
+            "seat10_a5": {
+              "recovery_events": 0,
+              "net_high_hits_vs_hot": 50,
+              "net_high_hits_vs_same_candidates": 50
+            },
+            "seat10_a7": {
+              "recovery_events": 0,
+              "net_high_hits_vs_hot": 1,
+              "net_high_hits_vs_same_candidates": 1
+            },
+            "top10_a3": {
+              "recovery_events": 86,
+              "net_high_hits_vs_hot": -2582,
+              "net_high_hits_vs_same_candidates": -2582
+            }
+          }
+        },
+        "high_Q4_Q5": {
+          "users": 49,
+          "requests": 4900,
+          "policies": {
+            "qwen_joint20": {
+              "recovery_events": 3,
+              "net_high_hits_vs_hot": 130,
+              "net_high_hits_vs_same_candidates": 129
+            },
+            "qwen_top2_joint20": {
+              "recovery_events": 3,
+              "net_high_hits_vs_hot": 164,
+              "net_high_hits_vs_same_candidates": 163
+            },
+            "seat10_a3": {
+              "recovery_events": 0,
+              "net_high_hits_vs_hot": 310,
+              "net_high_hits_vs_same_candidates": 309
+            },
+            "seat10_a5": {
+              "recovery_events": 0,
+              "net_high_hits_vs_hot": 201,
+              "net_high_hits_vs_same_candidates": 200
+            },
+            "seat10_a7": {
+              "recovery_events": 0,
+              "net_high_hits_vs_hot": 141,
+              "net_high_hits_vs_same_candidates": 140
+            },
+            "top10_a3": {
+              "recovery_events": 3,
+              "net_high_hits_vs_hot": -465,
+              "net_high_hits_vs_same_candidates": -466
+            }
+          }
+        }
+      },
+      "verdicts": {
+        "seat10_a3": {
+          "recovery_target_met": false,
+          "quality_target_met": true,
+          "joint_target_met": false
+        },
+        "seat10_a5": {
+          "recovery_target_met": false,
+          "quality_target_met": true,
+          "joint_target_met": false
+        },
+        "seat10_a7": {
+          "recovery_target_met": false,
+          "quality_target_met": true,
+          "joint_target_met": false
+        },
+        "top10_a3": {
+          "recovery_target_met": true,
+          "quality_target_met": false,
+          "joint_target_met": false
+        }
+      }
+    }
+  ],
+  "baseline_max_absolute_error": {
+    "0.5": {
+      "hot_original": 0.0,
+      "qwen_original": 0.0,
+      "qwen_joint20": 0.0,
+      "qwen_top2_joint20": 0.0
+    },
+    "1.0": {
+      "hot_original": 0.0,
+      "qwen_original": 0.0,
+      "qwen_joint20": 0.0,
+      "qwen_top2_joint20": 0.0
+    },
+    "2.0": {
+      "hot_original": 0.0,
+      "qwen_original": 0.0,
+      "qwen_joint20": 0.0,
+      "qwen_top2_joint20": 0.0
+    }
+  },
+  "trace_audit": {
+    "0.5": {
+      "elements_recomputed": 4340817,
+      "max_absolute_error": 0.0
+    },
+    "1.0": {
+      "elements_recomputed": 4340817,
+      "max_absolute_error": 0.0
+    },
+    "2.0": {
+      "elements_recomputed": 4340817,
+      "max_absolute_error": 0.0
+    }
+  }
+}

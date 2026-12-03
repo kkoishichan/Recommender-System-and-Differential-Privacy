@@ -1,0 +1,37 @@
+{
+  "mode": "render_saved_results",
+  "inference_run": false,
+  "input_json_sha256": {
+    "showcase": "5a00c3990be0fde05b7a310c1558f59e4cebc1cb78bf4553e153f16ab930587c",
+    "evidence": "bd222030600ca31f24cc35dbbdf54b459229b10293add64b840c7c47cb1359d5",
+    "user_audit": "a6d2563a7c8d16bc7e29df319f4ef475dd5af6764af2693ff8bd8ce5886fbfc1",
+    "agreement": "9a9752521787370dc375fae7c10f250784da3ba9715164300c3fee57033fc77f",
+    "confirmation": "e7875c760562204feea28883ce2d73c651af2d353ed8abee4dac2e5d0978a22d",
+    "seat-audit-v2": "f26c00ecfe0fb29458e57dec3091e415a6d7e9d4b8858ea10ebf9da6cf31fa0c",
+    "seat-gate-v2": "3e0e23423c820733c29e00a155723d486c64a47a62750ada87ba803c1d22dd0f",
+    "seat-history-v3": "68cdb97972afc76856a1eba293fa48699c6bab2855706da36bb5fbd3d22f1554",
+    "seat-hybrid-v4": "b7a9aff7934e41feb5bc94c494800448a811ad0409d6eaa7cc2f8029aba8dead"
+  },
+  "renderer_source_sha256": {
+    "showcase.html": "76b3cb8ba125cc73323e12f326400eaee7eb6d3f22c51b5cbd7e40721249ad15",
+    "showcase.py": "d8a760cad66d6f001fec580e72b88dc14327a24ce0d72c61baf34cdea3e522f8",
+    "evidence_figures.py": "0e5d128b5d2752c5cd94f15ced7f4f7dbf0f175235c6d5d5206d2cd585ec29f5",
+    "user_audit.py": "431e75d4965133e8fab10edd67b985413613221fb73cc63d7dac76e534bb2eb4",
+    "agreement.py": "f13c41699689e5d7b33131cc932846ffdffe2ac3e541184de05b9e0ab1c2fe50",
+    "rendering.py": "19a7c0e5a34ea3dbe654d3b4512c42f9c4448c053b8e2dbdd713ba69a3e1a4f7",
+    "confirmation_figures.py": "2dfdc71bc7b715ab05c588665ca74c4ac3ad3fdccdadd4a3a472c2ab4ded9d56",
+    "exploration_figures.py": "730654b7a6a728690d797ca8930180f9c6720ff4b761e00327c3cd975e147630",
+    "paper_improvements.py": "a95955cff44a5ba3eb110a83ec8b88446104344702e8192b215b7f4e7aeef8ff",
+    "presentation_figures.py": "b3fc1007f73436f4d52d4819ee418dd16d8cf8c89f19fbe4311dd04e09685037",
+    "presentation_data.py": "ffde3a45ab9160872b96428b7cae4359b3446b4b61ea296cd3daf8ea06916cc8",
+    "figure_style.py": "00026ef56bd6e581ac48e0e117e591b1ae0484139a47ae1eb2ee9fd8c05a2da0",
+    "fonts/et-book-bold-line-figures.ttf": "7581d6d0adfd411631bc73416b4e477f8f30cba9d501536691a09a400172c858",
+    "fonts/et-book-display-italic-old-style-figures.ttf": "a84a016845e64643e5baf92cddbd3991d6783db74deac41ffd7b53ec848d1ac2",
+    "fonts/et-book-roman-line-figures.ttf": "5601b46b3b4de4bb637d78f3609a58ea9a7cf3f0235a92a7e1fa1a5cf3c8cfb4"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2"
+  },
+  "showcase_html_sha256": "549d67ba854286efd8ba23349e1120060fbfe9420d47afb6d23a4accce1d88ba"
+}

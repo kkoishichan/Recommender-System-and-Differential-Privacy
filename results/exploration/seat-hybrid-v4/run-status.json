@@ -1,0 +1,11 @@
+{
+  "scope": "Calibration v4 hybrid-prior exploration",
+  "confirmation_evaluated": false,
+  "status": "complete",
+  "protocol_sha256": "be40437280ec6beee5bef07e287770ec1c5412c6815ca4ba6ef18740d1500a89",
+  "freeze_commit": "archive-b263d78dd70da116",
+  "execution_commit": "archive-b263d78dd70da116",
+  "started_utc": "2026-11-30T15:25:18.056300+00:00",
+  "results_sha256": "b7a9aff7934e41feb5bc94c494800448a811ad0409d6eaa7cc2f8029aba8dead",
+  "completed_utc": "2026-11-30T15:26:03.265832+00:00"
+}

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>消失的电影</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f4ec;
+      --sheet: #fffdf7;
+      --ink: #262b25;
+      --muted: #555e55;
+      --line: #d9d9cb;
+      --pine: #294d3e;
+      --wash: #e5ede2;
+      --amber: #685216;
+      --ticket: #f7f0d5;
+      font: 15px/1.65 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    a { color: var(--pine); text-underline-offset: 3px; }
+    button, select { font: inherit; }
+    button, select, summary { cursor: pointer; }
+    button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 3px solid #346c56;
+      outline-offset: 3px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-family: "Noto Serif CJK SC", "Songti SC", SimSun, Georgia, serif; font-size: clamp(40px, 7vw, 73px); }
+    h2 { font-size: clamp(22px, 3vw, 28px); }
+    main, header.site, footer { max-width: 1090px; margin: auto; padding-inline: clamp(14px, 4vw, 40px); }
+    header.site { display: flex; flex-wrap: wrap; justify-content: space-between; padding-block: 22px; gap: 8px; color: var(--muted); }
+    .hero { padding: 28px 0 30px; border-top: 1px solid var(--line); }
+    .hero p { font-size: 18px; margin-top: 10px; color: var(--muted); }
+    .sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 15px; padding: clamp(14px, 3.5vw, 27px); }
+    .sheet + .sheet { margin-top: 20px; }
+    .between, .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+    .between { justify-content: space-between; }
+    .hint, .field-label, .list-label, footer { font-size: 13px; color: var(--muted); }
+    .field-label select { margin-left: 5px; }
+    .recent { display: flex; flex-wrap: wrap; gap: 6px 8px; list-style: none; padding: 0; margin: 6px 0 18px; }
+    .recent li { padding: 3px 9px; border-radius: 6px; background: var(--wash); overflow-wrap: anywhere; }
+    #history-label { margin-top: 14px; }
+    .tickets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 10px; margin-top: 8px; }
+    .ticket {
+      width: 100%; min-height: 102px; padding: 13px 14px; text-align: left;
+      color: var(--ink); background: var(--ticket); border: 1px dashed #b0a06d; border-radius: 8px;
+    }
+    .ticket strong { display: block; font-size: 20px; overflow-wrap: anywhere; }
+    .ticket span { display: block; color: var(--amber); }
+    select, .control { color: var(--ink); background: var(--sheet); border: 1px solid #b7bcb0; border-radius: 7px; padding: 5px 9px; min-height: 38px; }
+    .control[aria-pressed="true"] { background: var(--pine); color: white; border-color: var(--pine); }
+    .control:not([aria-pressed="true"]):hover { background: var(--wash); }
+    .toolbar { margin: 10px 0; }
+    .methods { gap: 5px; margin: 0; }
+    #analysis { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 8px; }
+    .tally {
+      padding: 6px 10px; border-radius: 6px; margin-bottom: 5px;
+      background: var(--wash); color: var(--pine); font-weight: 600;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; text-align: left; width: 100%; margin: 4px 0 7px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { color: var(--muted); font-size: 13px; font-weight: 500; }
+    td { min-width: 64px; }
+    tbody th { font-weight: 600; overflow-wrap: anywhere; }
+    details { margin-top: 8px; }
+    details + details { padding-top: 7px; border-top: 1px solid var(--line); }
+    details p { padding-top: 5px; overflow-wrap: anywhere; }
+    #findings { margin: 10px 0 3px; }
+    #summary-table { min-width: 540px; }
+    .source-note { padding-block: 20px; }
+    .source-note a { margin-inline-end: 10px; }
+    [hidden] { display: none !important; }
+    @media (pointer: coarse) {
+      select, .control { min-height: 44px; }
+      summary { padding-block: 6px; }
+    }
+    @media (max-width: 490px) {
+      .hero { padding-block: 17px 20px; }
+      .hero p { font-size: 15px; }
+      .ticket { min-height: 78px; }
+      th, td { padding-inline: 5px; }
+      .table-wrap { margin-inline: -2px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <span>Recommender Systems · Open Project</span>
+    <a href="#summary">查看整体实验结果</a>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>消失的电影</h1>
+      <p>给热度加上隐私噪声后，观众喜欢的电影还有多少机会进入推荐？</p>
+    </section>
+    <section class="sheet" aria-labelledby="replay-heading">
+      <div class="between">
+        <h2 id="replay-heading">推荐回放</h2>
+        <label class="field-label">个案 <select id="case-picker"></select></label>
+      </div>
+      <p id="history-label" class="list-label"></p>
+      <ul class="recent" id="history"></ul>
+      <p id="guess-prompt"></p>
+      <div class="tickets" id="tickets"></div>
+      <div id="analysis" hidden>
+        <div class="toolbar">
+          <button type="button" class="control" id="privacy" aria-pressed="false">使用隐私热度</button>
+          <label class="field-label">隐私预算 ε <select id="epsilon"></select></label>
+        </div>
+        <div class="toolbar methods" role="group" aria-label="候选生成方式" id="methods"></div>
+        <p class="hint">回放使用当前 ε 的第一次加噪结果。</p>
+        <div id="snapshot" aria-live="polite">
+          <p class="tally" id="case-tally"></p>
+          <div class="table-wrap">
+            <table aria-label="影片经过推荐各阶段的名次">
+              <thead><tr><th scope="col">影片</th><th scope="col">热度名次</th><th scope="col">补位名次</th><th scope="col">最终名次</th></tr></thead>
+              <tbody id="ranks"></tbody>
+            </table>
+          </div>
+        </div>
+        <details>
+          <summary>哪些高分片换进来，又换出去了？</summary>
+          <div id="trace"></div>
+        </details>
+        <details>
+          <summary>这次首页推荐了哪些电影？</summary>
+          <ol id="home"></ol>
+        </details>
+        <details id="plot-details" hidden>
+          <summary>比较两部电影的公开剧情</summary>
+          <div id="plot-evidence"></div>
+        </details>
+      </div>
+    </section>
+    <section class="sheet" id="summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">整体实验结果</h2>
+      <p class="hint" id="study-size"></p>
+      <p id="findings"></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="方法对比表">
+        <table id="summary-table">
+          <thead>
+            <tr><th scope="col">方法</th><th scope="col">Recall@100</th><th scope="col">nDCG@10</th>
+              <th scope="col">补回掉榜高分片</th><th scope="col">挤掉原有高分片</th>
+              <th scope="col">净增高分片</th><th scope="col">补回且进前十</th></tr>
+          </thead>
+          <tbody id="cohort"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="comparison"></p>
+      <p class="hint">高分为事后评分至少 4 星，部数按用户和加噪次数取平均。</p>
+    </section>
+  </main>
+  <footer class="source-note">
+    <a href="https://grouplens.org/datasets/movielens/1m/">MovieLens 1M</a>
+    <a href="https://www.cs.cmu.edu/~ark/personas/">CMU Movie Summary Corpus</a>
+    <a id="model-source" href="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B">Qwen3-Embedding</a>
+  </footer>
+
+  <script id="study-data" type="application/json"><!-- DATA --></script>
+  <script>
+    const get = id => document.getElementById(id);
+    const {summary, cases} = JSON.parse(get("study-data").textContent);
+    const labels = {hot: "纯热度", genre: "类型", tfidf: "TF-IDF 关键词", qwen: "Qwen 剧情语义"};
+    const state = {current: cases[0], revealed: new Set(), epsilon: cases[0].epsilon, private: false, arm: "hot"};
+    const percent = value => (100 * value).toFixed(2) + "%";
+    const points = value => (100 * value).toFixed(2);
+    const signed = value => (value > 0 ? "+" : "") + points(value);
+    const count = value => value.toLocaleString("zh-CN");
+    const rank = value => value === null ? "—" : "第 " + value;
+
+    function element(tag, text, name) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (name) node.className = name;
+      return node;
+    }
+
+    function row(first, values) {
+      const tr = document.createElement("tr");
+      const heading = element("th", first);
+      heading.scope = "row";
+      tr.append(heading, ...values.map(value => element("td", String(value))));
+      return tr;
+    }
+
+    function populateSelect(node, entries) {
+      for (const [value, title] of entries) {
+        const option = element("option", title);
+        option.value = value;
+        node.append(option);
+      }
+    }
+
+    function renderTickets() {
+      const buttons = state.current.films.map((film, index) => {
+        const button = element("button", "", "ticket");
+        button.type = "button";
+        button.append(element("strong", film.name + " · " + film.year));
+        const revealed = state.revealed.has(index);
+        button.setAttribute("aria-pressed", String(revealed));
+        button.append(element("span", revealed ? film.rating + " 星 · " + film.date : "点击揭晓事后评分"));
+        button.addEventListener("click", () => {
+          state.revealed.add(index);
+          button.setAttribute("aria-pressed", "true");
+          button.lastElementChild.textContent = film.rating + " 星 · " + film.date;
+          if (state.revealed.size === state.current.films.length) {
+            get("analysis").hidden = false;
+            renderReplay();
+          }
+        });
+        return button;
+      });
+      get("tickets").replaceChildren(...buttons);
+    }
+
+    function renderReplay() {
+      const current = state.current;
+      const active = state.private ? current.draws.find(draw => draw.epsilon === state.epsilon) : current.reference;
+      const arm = active.arms[state.arm];
+      const baseline = current.reference.arms.hot;
+      get("privacy").setAttribute("aria-pressed", String(state.private));
+      get("privacy").textContent = state.private ? "已启用隐私热度" : "使用隐私热度";
+      for (const button of get("methods").querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(button.dataset.arm === state.arm));
+      }
+      get("case-tally").textContent = "无噪声纯热度命中 " + baseline.hits100 + " 部 · 当前命中 "
+        + arm.hits100 + " / " + current.future_count + " 部 · 首页命中 " + arm.hits10 + " 部";
+      get("ranks").replaceChildren(...current.films.map((film, index) => {
+        const info = arm.films[index];
+        const heat = rank(info.heat) + (info.heat > summary.candidate_count ? "（出前百）" : "");
+        const final = info.rank === null ? "未入围" : rank(info.rank) + (info.rank <= summary.display_count ? "（首页）" : "");
+        return row(film.name, [heat, rank(info.supplement), final]);
+      }));
+      const trace = [
+        ["加噪掉榜", active.lost], ["由补位找回", arm.restored],
+        ["相对当前纯热度新增", arm.added], ["相对当前纯热度挤出", arm.displaced],
+      ];
+      get("trace").replaceChildren(...trace.map(([label, entries]) =>
+        element("p", label + " " + entries.length + " 部 · " + (entries.join("、") || "无"))
+      ));
+      arm.films.forEach((film, index) => {
+        if (film.blocked) {
+          get("trace").append(element("p", current.films[index].name
+            + "即使入围，也至少排在 10 部固定候选之后。"));
+        }
+      });
+      get("home").replaceChildren(...arm.home.map(name => element("li", name)));
+      const evidence = current.films.find(film => film.closest_plot);
+      get("plot-details").hidden = state.arm !== "qwen" || !evidence;
+      if (evidence && state.arm === "qwen") {
+        get("plot-evidence").replaceChildren(
+          element("p", "这部待推荐影片与以下历史高分片的剧情向量最接近。"),
+          element("h3", evidence.closest_plot.name),
+          element("p", evidence.closest_plot.plot),
+          element("h3", evidence.name),
+          element("p", evidence.plot),
+        );
+      }
+    }
+
+    function renderSummary() {
+      const result = summary.by_epsilon.find(entry => entry.epsilon === state.epsilon);
+      const loss = result.loss;
+      get("study-size").textContent = count(summary.training_users) + " 名训练用户 · "
+        + count(summary.evaluation_users) + " 名校准用户 · 每档 " + summary.draws + " 次加噪";
+      get("findings").textContent = "ε = " + state.epsilon + " 时，前百平均换出 "
+        + loss.replaced.toFixed(1) + " 部，其中 " + loss.lost_high.toFixed(2)
+        + " 部后来得了高分。Recall@100 的降幅为 " + points(loss.recall_drop) + " 个百分点。"
+        + (loss.lost_blocked_fraction === null ? "" : "掉榜高分片中，" + percent(loss.lost_blocked_fraction)
+          + " 即使补回，也会排在至少 10 部固定候选之后。");
+      const clean = summary.reference.hot;
+      const rows = [
+        row("无噪声 · 纯热度", [percent(clean.recall100), clean.ndcg10.toFixed(3), "—", "—", "—", "—"]),
+        row("加噪 · 纯热度", [percent(result.hot.recall100), result.hot.ndcg10.toFixed(3), "—", "—", "—", "—"]),
+      ];
+      for (const [method, quality] of Object.entries(result.arms)) {
+        rows.push(row(labels[method], [
+          percent(quality.recall100), quality.ndcg10.toFixed(3), quality.audit.restored.toFixed(2),
+          quality.audit.displaced.toFixed(2), quality.audit.net.toFixed(2), quality.audit.restored_top10.toFixed(2),
+        ]));
+      }
+      get("cohort").replaceChildren(...rows);
+      const difference = result.qwen_vs_tfidf;
+      get("comparison").textContent = difference ? "Qwen 相对同文本 TF-IDF 的 Recall@100 差为 "
+        + signed(difference.recall_gain) + " 个百分点。配对重采样 95% 区间 "
+        + difference.recall_gain_ci.map(signed).join(" 至 ") + " 个百分点。" : "";
+    }
+
+    function selectCase(index) {
+      state.current = cases[index];
+      state.revealed.clear();
+      state.epsilon = state.current.epsilon;
+      state.private = false;
+      state.arm = "hot";
+      get("epsilon").value = state.epsilon;
+      get("analysis").hidden = true;
+      get("plot-details").open = false;
+      get("history-label").textContent = "推荐时点 " + state.current.anchor + " · 最近的高分影片";
+      get("history").replaceChildren(...state.current.history.map(movie =>
+        element("li", movie.name + " · " + movie.stars + " 星")
+      ));
+      get("guess-prompt").textContent = state.current.films.length > 1
+        ? "你押哪部会得到五星？" : "这位观众后来给这部电影打了几星？";
+      renderTickets();
+      renderSummary();
+    }
+
+    populateSelect(get("case-picker"), cases.map((item, i) => [i, item.title]));
+    populateSelect(get("epsilon"), summary.by_epsilon.map(result => [result.epsilon, result.epsilon]));
+    for (const arm of ["hot", ...summary.methods]) {
+      const button = element("button", labels[arm], "control");
+      button.type = "button";
+      button.dataset.arm = arm;
+      button.addEventListener("click", () => {
+        state.arm = arm;
+        renderReplay();
+      });
+      get("methods").append(button);
+    }
+    get("case-picker").addEventListener("change", event => selectCase(Number(event.target.value)));
+    get("epsilon").addEventListener("change", event => {
+      state.epsilon = Number(event.target.value);
+      state.private = true;
+      renderReplay();
+      renderSummary();
+    });
+    get("privacy").addEventListener("click", () => {
+      state.private = !state.private;
+      renderReplay();
+    });
+    get("model-source").hidden = !summary.semantic_model;
+    selectCase(0);
+  </script>
+</body>
+</html>

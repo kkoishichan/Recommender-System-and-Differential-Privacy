@@ -1,0 +1,10 @@
+/.venv/
+/data/
+/build/
+/dist/
+/tmp/
+**/__pycache__/
+*.egg-info/
+
+# Archived results are tracked; new local runs go to results/runs/.
+/results/runs/

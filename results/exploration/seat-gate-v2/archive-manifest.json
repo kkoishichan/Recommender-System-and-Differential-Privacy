@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "confirmation_evaluated": false,
+  "scope": "Calibration v2 exploration",
+  "note": "Original artifacts retained byte-for-byte. This sidecar assigns confirmation_evaluated=false to every listed artifact, including CSV and figure formats without native study metadata.",
+  "artifact_sha256": {
+    "01-gate-tradeoff.pdf": "28e2bf628600b0c51cec84ca533609376e0d55156719b95f313c07c9ef813872",
+    "01-gate-tradeoff.png": "0ecbb11981388d02e43b98dc7713c0630274748d85036a0f857e2caf7e2b7bb1",
+    "01-gate-tradeoff.svg": "a3d387f7e21a958d5eb9dbcbc3b6cb979877875fccaeef0328873f233f03d054",
+    "decisions.csv": "d5a67f2de43bae2031c6032ce6dfb9b1455afd808bc44e04f7009a2ecbad29ed",
+    "results.json": "3e0e23423c820733c29e00a155723d486c64a47a62750ada87ba803c1d22dd0f",
+    "summary.md": "f23aaf2fca3fd4b909c5d1692a129b7ae81931eb07338f6d44dcad94f03a76dd"
+  },
+  "artifact_scope": {
+    "01-gate-tradeoff.pdf": {
+      "confirmation_evaluated": false
+    },
+    "01-gate-tradeoff.png": {
+      "confirmation_evaluated": false
+    },
+    "01-gate-tradeoff.svg": {
+      "confirmation_evaluated": false
+    },
+    "decisions.csv": {
+      "confirmation_evaluated": false
+    },
+    "results.json": {
+      "confirmation_evaluated": false
+    },
+    "summary.md": {
+      "confirmation_evaluated": false
+    }
+  },
+  "source_sha256": {
+    "seat_audit_v2.py": "9e74990865ec8eaeb7cffc747aa5ee99f0db605e2418c05a76d389591112997b",
+    "seat_gate_v2.py": "af3d07eb4aed66d40e2d66a9cd3d3bba634519601a7c2b26fc6a757ea8c6a0c1"
+  },
+  "calibration_caveat": "The original summary is retained byte-for-byte. v1 joint20 only numerically meets the target under the original 1,500 bootstrap repeats (recovery=1.000, lower quality CI=-0.002984); five stability checks straddle the quality line and independent v1 confirmation failed. This is not a robust pass."
+}

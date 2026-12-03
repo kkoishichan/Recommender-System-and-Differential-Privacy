@@ -1,0 +1,10 @@
+{
+  "original_20_draw_numeric_checks": 189,
+  "tolerance": 1e-12,
+  "all_300_noise_releases_accounted": true,
+  "paired_random_swaps_verified": true,
+  "oracle_bound_verified": true,
+  "source_hash_verified": true,
+  "confirmation_evaluated": false,
+  "experiment_commit": "archive-402e396f38f20049"
+}

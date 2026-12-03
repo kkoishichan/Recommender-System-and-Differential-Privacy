@@ -1,0 +1,2844 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lost Movies — User-Level Differential Privacy &amp; Exposure Recovery</title>
+    <style>
+      /* Lost Movies showcase. Design reference: Tufte CSS (ET Book, #fffff8 paper, italic captions,
+         data-ink over decoration) laid on a Müller-Brockmann grid. Full plan in the MONOGRAPH LAYER below. */
+      /* FONT-FACES */
+      :root {
+        color-scheme: light;
+        --paper: #f3ead6;
+        --paper-2: #e9dec4;
+        --paper-card: #f3ead6;
+        --plate: #f3ead6;
+        --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .29 0 0 0 0 .12 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        --ink: #111111;
+        --ink-2: #3a3a3a;
+        --muted: #6a6a66;
+        --line: rgba(17, 17, 17, 0.15);
+        --line-strong: #111111;
+        --grid: transparent;
+        --noir: #0f1217;
+        --noir-2: #161a21;
+        --noir-line: rgba(17, 17, 17, 0.15);
+        --accent: #0b4f8a;
+        --accent-soft: rgba(11, 79, 138, 0.07);
+        --accent-dark: #083b68;
+        --accent-on-dark: #0b4f8a;
+        --screen: #e9ebec;
+        --signal: #c1121f;
+        --signal-soft: rgba(193, 18, 31, 0.07);
+        --pine: #1f6e4a;
+        --pine-soft: rgba(31, 110, 74, 0.08);
+        --gold: #0b4f8a;
+        --display: "ET Book", "Palatino Linotype", "P052", Palatino, "Book Antiqua", Georgia, serif;
+        --serif: var(--display);
+        --sans: var(--display);
+        --mono: var(--display);
+        --code: "Noto Sans Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+        font: clamp(18px, 1.15vw, 21px)/1.55 var(--sans);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; background: var(--paper); }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      /* Alternating Full-Viewport Adaptive Bands (Uniform 1-Screen Rhythm on Any Monitor/Projector) */
+      .graph-band {
+        background-color: var(--paper);
+        border-bottom: 1px solid var(--line);
+        min-height: calc(100vh - 54px);
+        display: flex;
+        align-items: center;
+      }
+      .noir-band {
+        background-color: var(--noir);
+        color: var(--paper);
+        border-bottom: 1px solid var(--noir);
+        position: relative;
+        min-height: calc(100vh - 54px);
+        display: flex;
+        align-items: center;
+      }
+
+      .band-inner {
+        max-width: 1640px;
+        width: 100%;
+        margin: 0 auto;
+        padding: clamp(32px, 3.6vw, 56px) clamp(18px, 2.6vw, 40px);
+        overflow-x: hidden;
+      }
+      section[id] { scroll-margin-top: 54px; }
+
+      h1, h2, h3, h4, p { margin: 0; }
+      code {
+        font-family: var(--mono);
+        font-size: 0.88em;
+        padding: 1px 6px;
+        border: 1px solid var(--line);
+        background: rgba(17, 19, 24, 0.04);
+      }
+      .noir-band code { border-color: var(--noir-line); background: rgba(17, 17, 17, 0.08); color: var(--accent-on-dark); }
+
+      /* Architectural Monochrome Buttons (Blue Reserved Strictly for Active Accent) */
+      button, select { font: inherit; color: inherit; }
+      button, select, summary { cursor: pointer; }
+      button {
+        font-family: var(--mono);
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border: 1.5px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        border-radius: 0;
+        padding: 8px 15px;
+        transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      }
+      button:hover:not(:disabled) { background: rgba(17, 19, 24, 0.07); }
+      button[aria-pressed="true"],
+      button[aria-pressed="true"]:hover {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+      button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+      .btn-accent { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+      .btn-accent:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+      .btn-signal { border-color: var(--signal); color: var(--signal); background: transparent; }
+      .btn-signal:hover:not(:disabled) { background: var(--signal-soft); }
+      .btn-signal[aria-pressed="true"],
+      .btn-signal[aria-pressed="true"]:hover { background: var(--signal); color: var(--paper); border-color: var(--signal); }
+
+      .noir-band button {
+        background: transparent;
+        color: var(--paper);
+        border-color: rgba(17, 17, 17, 0.36);
+      }
+      .noir-band button:hover:not(:disabled) { background: rgba(17, 17, 17, 0.1); border-color: var(--paper); }
+      .noir-band button[aria-pressed="true"],
+      .noir-band button[aria-pressed="true"]:hover {
+        background: var(--paper);
+        color: var(--noir);
+        border-color: var(--paper);
+      }
+      .noir-band .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .noir-band .btn-accent:hover:not(:disabled) { background: var(--accent-dark); }
+      .noir-band .btn-signal { border-color: #c96a5c; color: #eea294; }
+      .noir-band .btn-signal[aria-pressed="true"],
+      .noir-band .btn-signal[aria-pressed="true"]:hover { background: var(--signal); border-color: var(--signal); color: #fff; }
+
+      select {
+        font-family: var(--mono);
+        font-size: 13.5px;
+        border: 1.5px solid var(--ink);
+        border-radius: 0;
+        padding: 6px 26px 6px 10px;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .noir-band select {
+        background: var(--noir-2);
+        color: var(--paper);
+        border-color: rgba(17, 17, 17, 0.36);
+      }
+
+      /* =====================================================================
+         QUIET MONOCHROME MASTHEAD
+      ===================================================================== */
+      .masthead {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: rgba(17, 17, 17, 0.95);
+        backdrop-filter: blur(10px);
+        border-bottom: 1.5px solid var(--ink);
+      }
+      .masthead-inner {
+        max-width: 1640px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 10px clamp(18px, 2.6vw, 40px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .mast-brand {
+        font-family: var(--mono);
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--ink);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+      }
+      .mast-square { width: 9px; height: 9px; background: var(--accent); display: inline-block; }
+      .mast-nav { display: flex; align-items: center; gap: 18px; }
+      .mast-nav a {
+        font-family: var(--mono);
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--ink-2);
+        text-decoration: none;
+        padding-bottom: 2px;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+      }
+      .mast-nav a:hover, .mast-nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+      .mast-tools button { padding: 5px 12px; font-size: 12.5px; border-width: 1.2px; }
+
+      /* =====================================================================
+         HERO SPREAD — EDITORIAL MONOCHROME COVER
+      ===================================================================== */
+      .hero-inner {
+        max-width: 1640px;
+        width: 100%;
+        margin: 0 auto;
+        padding: clamp(32px, 4.2vw, 56px) clamp(18px, 2.6vw, 40px) clamp(28px, 3.6vw, 46px);
+        min-height: calc(100vh - 50px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 32px;
+      }
+      .hero-meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-family: var(--mono);
+        font-size: 13.5px;
+        letter-spacing: 0.06em;
+        color: var(--ink-2);
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 12px;
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.95fr);
+        gap: clamp(28px, 4.5vw, 72px);
+        align-items: end;
+      }
+      .hero-title {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(60px, 8.4vw, 122px);
+        line-height: 0.94;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+      .hero-title em {
+        font-style: italic;
+        font-weight: 300;
+        color: var(--accent);
+      }
+      .hero-sub {
+        margin-top: 22px;
+        font-family: var(--serif);
+        font-size: clamp(21px, 2.2vw, 28px);
+        line-height: 1.4;
+        color: var(--ink-2);
+        max-width: 760px;
+      }
+      .hero-col-right {
+        border-left: 2px solid var(--ink);
+        padding-left: clamp(20px, 2.4vw, 32px);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .hero-thesis {
+        font-size: clamp(16.5px, 1.15vw, 19px);
+        line-height: 1.6;
+        color: var(--ink-2);
+      }
+      .hero-thesis strong { color: var(--ink); }
+      .hero-authors {
+        font-family: var(--mono);
+        font-size: 14px;
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        line-height: 1.55;
+      }
+      .hero-authors strong { color: var(--ink); display: block; font-size: 15px; }
+
+      /* Monumental Stat Ledger (Zero cards, sparse text, huge numbers) */
+      .stat-ledger {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-top: 1.5px solid var(--ink);
+        border-bottom: 1.5px solid var(--ink);
+      }
+      .stat-cell {
+        padding: 20px 18px 18px;
+        border-right: 1px solid var(--line);
+        min-width: 0;
+      }
+      .stat-cell:first-child { padding-left: 0; }
+      .stat-cell:last-child { border-right: none; }
+      .stat-idx {
+        font-family: var(--mono);
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: var(--ink-2);
+      }
+      .stat-big {
+        display: block;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(40px, 4.6vw, 64px);
+        line-height: 1.04;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+        margin: 8px 0 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat-cell.is-accent .stat-big { color: var(--accent); }
+      .stat-cell.is-signal .stat-big { color: var(--signal); }
+      .stat-cell.is-pine .stat-big { color: var(--pine); }
+      .stat-cap { font-size: 15px; color: var(--ink-2); line-height: 1.42; }
+
+      /* =====================================================================
+         SECTION HEADINGS & ARCHITECTURAL GRIDS
+      ===================================================================== */
+      .sec-header {
+        display: grid;
+        grid-template-columns: 180px minmax(0, 1fr);
+        gap: 24px;
+        align-items: baseline;
+        border-bottom: 1.5px solid var(--ink);
+        padding-bottom: 18px;
+        margin-bottom: 32px;
+      }
+      .noir-band .sec-header { border-bottom-color: rgba(17, 17, 17, 0.25); }
+      .sec-num {
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+      }
+      .noir-band .sec-num { color: var(--accent-on-dark); }
+      .sec-title {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(36px, 4vw, 56px);
+        line-height: 1.05;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+      .sec-title em { font-style: italic; color: var(--accent); }
+      .noir-band .sec-title { color: var(--paper); }
+      .noir-band .sec-title em { color: var(--accent-on-dark); }
+      .sec-deck {
+        margin-top: 8px;
+        font-size: clamp(16.5px, 1.15vw, 19px);
+        color: var(--ink-2);
+        max-width: 820px;
+      }
+      .noir-band .sec-deck { color: rgba(17, 17, 17, 0.74); }
+
+      .split-64 { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+      .split-68 { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+      .split-50 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
+      .kpi-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-top: 1.5px solid var(--ink);
+        border-bottom: 1px solid var(--line);
+        margin-top: 20px;
+      }
+      .kpi-3 > div { padding: 14px 16px; border-right: 1px solid var(--line); min-width: 0; }
+      .kpi-3 > div:first-child { padding-left: 0; }
+      .kpi-3 > div:last-child { border-right: none; }
+      .kpi-3-val {
+        display: block;
+        font-family: var(--display);
+        font-size: clamp(28px, 3vw, 42px);
+        line-height: 1.08;
+        color: var(--ink);
+        margin: 4px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi-3-val.is-accent { color: var(--accent); }
+      .kpi-3-val.is-signal { color: var(--signal); }
+      .kpi-3-val.is-pine { color: var(--pine); }
+
+      /* Precision Instruments */
+      .instrument {
+        background: var(--paper);
+        border: 1.5px solid var(--ink);
+        padding: 22px;
+        min-width: 0;
+      }
+      .instrument-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 16px;
+      }
+      .seg-row { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+
+      /* =====================================================================
+         GIANT FULL-WIDTH NATIVE MATHML EQUATIONS (ZERO SCROLLING / ZERO CLIPPING)
+      ===================================================================== */
+      .eq-strip {
+        margin-top: 32px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .eq-card-lg {
+        background: #ffffff;
+        border: 1.5px solid var(--ink);
+        border-left: 5px solid var(--accent);
+        padding: 24px clamp(20px, 3vw, 40px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 18px;
+        align-items: center;
+      }
+      .eq-head-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .eq-kicker {
+        font-family: var(--mono);
+        font-size: 14.5px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: var(--accent);
+      }
+      .eq-what {
+        font-size: 15.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .eq-math {
+        padding: 10px 0;
+        text-align: center;
+        overflow-x: auto;
+      }
+      math {
+        font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", "DejaVu Math TeX Gyre", math;
+        font-size: clamp(24px, 2.4vw, 35px);
+        color: var(--ink);
+      }
+      .noir-band math {
+        color: var(--paper);
+        font-size: clamp(26px, 2.6vw, 37px);
+      }
+      .eq-num { font-family: var(--mono); font-size: 17px; font-weight: 700; color: var(--muted); }
+      .eq-symbols {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 22px;
+        font-size: 15px;
+        color: var(--ink-2);
+      }
+      .eq-symbols strong { color: var(--ink); font-family: var(--mono); font-size: 14.5px; }
+      .noir-band .eq-symbols { border-top-color: var(--noir-line); color: rgba(17, 17, 17, 0.84); }
+      .noir-band .eq-symbols strong { color: var(--accent-on-dark); }
+      .fig-banner {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .fig-banner-title { font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--ink); }
+      .fig-banner-tag { font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--accent); }
+      .mono-callout {
+        border-left: 3px solid var(--accent);
+        padding: 14px 18px;
+        background: var(--accent-soft);
+        font-size: 14.5px;
+        color: var(--ink);
+        line-height: 1.55;
+      }
+
+      /* =====================================================================
+         LAB 01: LAPLACE SIMULATOR
+      ===================================================================== */
+      .svg-plate {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        padding: 14px;
+      }
+      .svg-plate svg { width: 100%; height: auto; display: block; }
+      .sim-list { margin-top: 14px; border-top: 1px solid var(--line); }
+      .sim-row {
+        display: grid;
+        grid-template-columns: 235px 1fr 104px;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--line);
+        font-size: 15.5px;
+      }
+      .sim-row.is-lost { background: var(--signal-soft); }
+      .sim-row.is-recalled { background: var(--accent-soft); }
+      .sim-name { font-family: var(--serif); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .sim-track {
+        position: relative;
+        height: 10px;
+        background: linear-gradient(90deg, rgba(23,107,86,0.38) 0% 6.7%, rgba(17,19,24,0.12) 6.7% 66.7%, rgba(198,51,37,0.22) 66.7% 100%);
+      }
+      .sim-dot {
+        position: absolute; top: 50%; width: 13px; height: 13px;
+        background: var(--ink); border: 2px solid var(--paper);
+        transform: translate(-50%, -50%);
+        transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+      }
+      .sim-row.is-lost .sim-dot { background: var(--signal); }
+      .sim-row.is-recalled .sim-dot { background: var(--accent); }
+      .sim-tag { font-family: var(--mono); font-size: 13.5px; font-weight: 700; text-align: right; color: var(--ink); }
+      .sim-row.is-lost .sim-tag { color: var(--signal); }
+      .sim-row.is-recalled .sim-tag { color: var(--accent); }
+
+      /* =====================================================================
+         LAB 02: CINEMA NOIR SCREENING ROOM
+      ===================================================================== */
+      .noir-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 0;
+        border-top: 1px solid var(--noir-line);
+        border-bottom: 1px solid var(--noir-line);
+        margin-bottom: 16px;
+      }
+      .noir-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .noir-controls label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--mono);
+        font-size: 13.5px;
+        color: rgba(17, 17, 17, 0.78);
+      }
+      .score-tally {
+        font-family: var(--mono);
+        font-size: 14px;
+        padding: 7px 15px;
+        border: 1px solid rgba(17, 17, 17, 0.36);
+        color: var(--ink);
+      }
+      .score-tally strong { color: var(--accent-on-dark); }
+      .taste-bar {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+        font-family: var(--mono);
+        font-size: 13.5px;
+        color: rgba(17, 17, 17, 0.78);
+      }
+      .taste-tag {
+        border: 1px solid rgba(17, 17, 17, 0.26);
+        padding: 5px 11px;
+        color: var(--ink);
+        background: rgba(17, 17, 17, 0.06);
+      }
+      .stage-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 22px; border: 1px solid rgba(17, 17, 17, 0.28); }
+      .stage-tabs button { border: none; border-right: 1px solid rgba(17, 17, 17, 0.22); text-align: left; padding: 11px 16px; }
+      .stage-tabs button:last-child { border-right: none; }
+      .stage-tabs button[aria-pressed="true"],
+      .stage-tabs button[aria-pressed="true"]:hover { background: var(--accent); color: #fff; }
+
+      .noir-stage {
+        border: 1px solid rgba(17, 17, 17, 0.24);
+        background: var(--noir-2);
+        padding: 24px;
+        min-width: 0;
+      }
+      .rank-hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 20px; align-items: center; }
+      .noir-film-meta { font-family: var(--mono); font-size: 13.5px; letter-spacing: 0.05em; color: var(--accent-on-dark); }
+      .noir-film-title { font-family: var(--display); font-size: clamp(30px, 3.4vw, 44px); line-height: 1.06; margin-top: 6px; color: var(--ink); }
+      .rank-readout { border: 1.5px solid rgba(17, 17, 17, 0.28); padding: 18px; text-align: center; }
+      .rank-readout.lost-state { border-color: var(--signal); background: rgba(198, 51, 37, 0.16); }
+      .rank-big-num { font-family: var(--display); font-size: 62px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .rank-readout.lost-state .rank-big-num { color: #e07f70; }
+      .track-wrap { margin-top: 22px; }
+      .track-bar { position: relative; height: 12px; background: rgba(17, 17, 17, 0.14); display: flex; }
+      .zone-home { width: 6.7%; background: #8cbf9f; }
+      .zone-pool { width: 60%; background: rgba(123, 163, 255, 0.35); }
+      .zone-out { flex: 1; background: rgba(198, 51, 37, 0.45); }
+      .rank-pin {
+        position: absolute; top: 50%; width: 16px; height: 16px;
+        background: #fff; border: 2px solid var(--noir);
+        transform: translate(-50%, -50%); transition: left 0.32s ease;
+      }
+      .rank-pin.in-home { background: #8cbf9f; }
+      .rank-pin.out-pool { background: #e07f70; }
+      .track-labels { display: flex; justify-content: space-between; margin-top: 8px; font-family: var(--mono); font-size: 13px; color: rgba(17, 17, 17, 0.7); }
+
+      .duel-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+      .duel-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .poster-card {
+        border: 1px solid rgba(17, 17, 17, 0.24);
+        background: rgba(15, 17, 23, 0.72);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+      .poster-card.winner { border-color: #8cbf9f; box-shadow: inset 0 3px 0 #8cbf9f; }
+      .poster-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: rgba(17, 17, 17, 0.72); }
+      .poster-badge { padding: 3px 9px; border: 1px solid rgba(17, 17, 17, 0.34); color: var(--ink); }
+      .poster-card.winner .poster-badge { border-color: #8cbf9f; color: #8cbf9f; }
+      .poster-title { font-family: var(--display); font-style: italic; font-size: 26px; line-height: 1.16; color: var(--ink); }
+      .score-meter { height: 7px; background: rgba(17, 17, 17, 0.14); }
+      .score-meter span { display: block; height: 100%; background: var(--accent-on-dark); transition: width 0.25s ease; }
+      .poster-snippet { font-size: 14.5px; color: rgba(17, 17, 17, 0.74); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .rating-pill {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 13.5px;
+        padding: 6px 12px;
+        border: 1px solid rgba(17, 17, 17, 0.32);
+        color: rgba(17, 17, 17, 0.9);
+      }
+      .rating-pill.hit { border-color: #8cbf9f; color: #8cbf9f; background: rgba(140, 191, 159, 0.12); }
+      .rating-pill.miss { border-color: #e07f70; color: #eea294; background: rgba(198, 51, 37, 0.15); }
+      .verdict-box {
+        margin-top: 14px;
+        padding: 14px 16px;
+        border-left: 3px solid #8cbf9f;
+        background: rgba(140, 191, 159, 0.08);
+        font-size: 15.5px;
+        color: #e4efe7;
+      }
+      .verdict-box.cost-note { border-left-color: #e07f70; background: rgba(198, 51, 37, 0.16); color: #f7e3dd; }
+      .decision-strip {
+        margin-top: 14px;
+        padding: 14px 16px;
+        border: 1px solid rgba(17, 17, 17, 0.22);
+        background: rgba(15, 17, 23, 0.55);
+      }
+      .decision { font-family: var(--serif); font-weight: 600; font-size: 17px; color: var(--ink); }
+      .decision-detail { font-family: var(--mono); font-size: 14px; color: rgba(17, 17, 17, 0.74); margin-top: 5px; }
+
+      .bill-panel {
+        border: 1px solid rgba(17, 17, 17, 0.24);
+        background: var(--noir-2);
+        padding: 20px;
+        min-width: 0;
+      }
+      .seats { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--noir-line); }
+      .seats li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 6px;
+        border-bottom: 1px solid var(--noir-line);
+        font-size: 15.5px;
+        color: rgba(17, 17, 17, 0.9);
+        min-width: 0;
+      }
+      .seats li:last-child {
+        background: rgba(35, 70, 168, 0.28);
+        border-bottom-color: var(--accent-on-dark);
+        color: var(--ink);
+        font-weight: 700;
+      }
+      .seats.scrambled li { background: rgba(198, 51, 37, 0.18); border-bottom-color: rgba(255, 107, 94, 0.45); }
+      .seat-num { font-family: var(--mono); font-size: 12px; font-weight: 700; color: rgba(17, 17, 17, 0.45); flex-shrink: 0; }
+      .seats li:last-child .seat-num { color: var(--accent-on-dark); }
+      .seats.scrambled .seat-num { color: #eea294; }
+      .seat-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+      /* =====================================================================
+         OBSIDIAN MONOCHROME BREAKTHROUGH BAND (NO BLUE GLARE!)
+      ===================================================================== */
+      .breakthrough-stack {
+        display: grid;
+        gap: 28px;
+      }
+      .breakthrough-quote {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(28px, 3.2vw, 44px);
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        max-width: 1060px;
+      }
+      .breakthrough-quote em { font-style: italic; color: var(--accent-on-dark); }
+      .eq-centerpiece {
+        border-top: 2px solid var(--accent-on-dark);
+        border-bottom: 1px solid var(--noir-line);
+        background: var(--noir-2);
+        padding: 28px clamp(18px, 3vw, 44px);
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      /* =====================================================================
+         PARETO EXPLORER + ENLARGED NEURIPS PUBLICATION PLATES
+      ===================================================================== */
+      .inspector-plate {
+        border: 1.5px solid var(--ink);
+        background: var(--paper);
+        padding: 20px 22px;
+      }
+      .inspector-plate.bad { border-color: var(--signal); background: #fdf6f5; }
+      .insp-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-top: 1px solid var(--line);
+        margin-top: 14px;
+      }
+      .insp-cell { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--line); }
+      .insp-cell:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line); }
+      .insp-cell span { display: block; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+      .insp-cell strong { font-family: var(--mono); font-size: 18px; color: var(--ink); }
+
+      /* Clean Academic Tables */
+      .table-wrap { overflow-x: auto; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); background: var(--paper); }
+      table { width: 100%; border-collapse: collapse; font-size: 15px; }
+      th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+      thead th { font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--ink); background: rgba(17, 19, 24, 0.04); }
+      tbody tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+      tr.selected td, tr.selected th { background: var(--accent-soft); font-weight: 700; color: var(--accent-dark); }
+      td { font-variant-numeric: tabular-nums; }
+
+      /* Large Full-Width & 2-Column Publication Figures */
+      .figure {
+        margin: 0;
+        background: #ffffff;
+        border: 1.5px solid var(--ink);
+        padding: 18px;
+      }
+      .figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        cursor: zoom-in;
+      }
+      .figure figcaption {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 14px;
+        color: var(--ink-2);
+        line-height: 1.5;
+      }
+      .zoom-figure { margin-top: 10px; padding: 6px 14px; font-size: 13px; border-width: 1.2px; }
+
+      .plates-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+
+      /* Looping Stacked Card Deck (Section 06 — Tactile Museum Prints) */
+      .carousel-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .carousel-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+      .carousel-nav { display: inline-flex; align-items: center; gap: 8px; }
+      .carousel-counter { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--ink); min-width: 58px; text-align: center; }
+      .plate-stack-stage {
+        position: relative;
+        width: 100%;
+        padding-right: 92px;
+        padding-bottom: 54px;
+        overflow: visible;
+      }
+      .plate-stack {
+        position: relative;
+        width: 100%;
+        min-height: 620px;
+      }
+      .plate-slide {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        margin: 0;
+        background: #ffffff;
+        border: 1.5px solid var(--ink);
+        padding: 18px 20px;
+        transform-origin: center right;
+        transition:
+          transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.38s ease,
+          background-color 0.35s ease,
+          box-shadow 0.38s ease;
+        will-change: transform, opacity;
+      }
+      .plate-slide[data-depth="0"] {
+        position: relative;
+        z-index: 6;
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
+        background: #ffffff;
+        box-shadow: 0 20px 44px rgba(17, 19, 24, 0.14);
+      }
+      .plate-slide[data-depth="1"] {
+        z-index: 5;
+        transform: translate3d(28px, 16px, 0) scale(0.98);
+        opacity: 0.96;
+        background: #f2eee4;
+        cursor: pointer;
+        box-shadow: 0 12px 26px rgba(17, 19, 24, 0.09);
+      }
+      .plate-slide[data-depth="1"]:hover {
+        transform: translate3d(38px, 16px, 0) scale(0.985);
+      }
+      .plate-slide[data-depth="2"] {
+        z-index: 4;
+        transform: translate3d(56px, 32px, 0) scale(0.96);
+        opacity: 0.9;
+        background: #e9e4d7;
+        cursor: pointer;
+      }
+      .plate-slide[data-depth="3"] {
+        z-index: 3;
+        transform: translate3d(84px, 48px, 0) scale(0.94);
+        opacity: 0.78;
+        background: #dfd9c9;
+        cursor: pointer;
+      }
+      .plate-slide[data-depth="4"],
+      .plate-slide[data-depth="5"] {
+        z-index: 1;
+        transform: translate3d(74px, 40px, 0) scale(0.94);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .plate-slide.is-entering-left {
+        transition: none !important;
+        z-index: 9 !important;
+        transform: translate3d(-110px, 22px, 0) rotate(-1.4deg) scale(0.97) !important;
+        opacity: 0 !important;
+      }
+      .plate-slide.is-rising {
+        z-index: 9 !important;
+      }
+      .plate-slide.is-leaving-left {
+        z-index: 9 !important;
+        transform: translate3d(-110px, 18px, 0) rotate(-1.4deg) scale(0.97) !important;
+        opacity: 0 !important;
+        pointer-events: none;
+      }
+      .plate-slide:not([data-depth="0"]) img,
+      .plate-slide:not([data-depth="0"]) figcaption,
+      .plate-slide:not([data-depth="0"]) .zoom-figure {
+        pointer-events: none;
+      }
+      .plate-slide img {
+        max-height: 540px;
+        width: 100%;
+        object-fit: contain;
+        margin: 0 auto;
+      }
+
+      .fold {
+        margin-top: 18px;
+        border: 1px solid var(--line);
+        padding: 12px 16px;
+        background: rgba(17, 17, 17, 0.8);
+      }
+      .noir-band .fold { border-color: var(--noir-line); background: rgba(15, 17, 23, 0.55); }
+      .fold summary { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink); }
+      .noir-band .fold summary { color: var(--accent-on-dark); }
+      .fold-inner { margin-top: 14px; display: grid; gap: 14px; }
+
+      .clean-list { margin: 8px 0; padding-left: 20px; font-size: 15.5px; color: var(--ink-2); display: grid; gap: 7px; }
+      .noir-band .clean-list { color: rgba(17, 17, 17, 0.85); }
+      .muted-note { font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+      .noir-band .muted-note { color: rgba(17, 17, 17, 0.7); }
+
+      /* Colophon */
+      .pillars-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+      .pillar { border-top: 2px solid var(--paper); padding-top: 16px; }
+      .pillar-k { font-family: var(--mono); font-size: 13.5px; letter-spacing: 0.08em; color: var(--accent-on-dark); }
+      .pillar h3 { font-family: var(--display); font-weight: 400; font-size: 30px; color: var(--ink); margin: 8px 0 10px; }
+      .pillar p { font-size: 16px; color: rgba(17, 17, 17, 0.84); line-height: 1.58; }
+      .ref-list { margin: 14px 0 0; padding-left: 22px; font-size: 15px; color: rgba(17, 17, 17, 0.84); display: grid; gap: 8px; }
+      .ref-list strong { color: var(--ink); }
+
+      dialog {
+        max-width: 95vw;
+        max-height: 94vh;
+        border: 2px solid var(--ink);
+        border-radius: 0;
+        background: var(--paper);
+        padding: 18px 22px;
+      }
+      dialog::backdrop { background: rgba(15, 17, 23, 0.78); backdrop-filter: blur(4px); }
+      dialog img { max-width: 100%; height: auto; display: block; margin-top: 12px; }
+      [hidden] { display: none !important; }
+
+      /* =====================================================================
+         MONOGRAPH LAYER — Tufte CSS typography on a Müller-Brockmann grid
+         VOICE  work: a research demo shown to a class and its teachers
+         IDEA   a printed research monograph about a film archive; the screening room is the one dark chapter
+         PICTURE the cover is typographic: one thesis sentence and a ledger of four large figures
+         COLOUR Tufte paper #fffff8, ink #111; prussian (our method), carmine (loss), pine (gain); night #0f1217
+         TYPE   ET Book throughout (embedded), italic for labels and captions, no tracked capitals
+         LAYOUT hanging chapter numerals in a narrow margin column; hairline rules instead of cards
+      ===================================================================== */
+      body { font-variant-numeric: lining-nums; font-kerning: normal; }
+      ::selection { background: rgba(11, 79, 138, 0.16); }
+      dialog { background-color: var(--plate) !important; }
+      code, .code { font-family: var(--code); font-size: 0.8em; }
+      a { color: inherit; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      html, body { background-color: var(--paper); background-image: var(--grain); }
+      .graph-band { background: transparent; border-bottom: 1px solid var(--line); }
+      .noir-band { background: var(--noir); border-bottom: 1px solid var(--noir); position: relative; }
+      .noir-band code { color: var(--accent-on-dark); }
+
+      /* Labels and captions: italic text face, sentence case, no tracking */
+      .stat-idx, .eq-kicker, .fig-banner-tag, .noir-film-meta, .pillar-k, .track-labels,
+      .insp-cell span, thead th, .carousel-counter, .insp-eps, #insp-badge {
+        font-family: var(--serif);
+        font-style: italic;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .stat-idx, .insp-cell span { font-size: 16px; color: var(--muted); }
+      .eq-kicker { font-size: 17px; color: var(--accent); }
+      .fig-banner-tag { font-size: 16px; color: var(--muted); }
+      .fig-banner-title { font-family: var(--serif); font-weight: 400; font-size: 22px; }
+      .noir-film-meta { font-size: 16px; color: var(--accent-on-dark); }
+      .pillar-k { font-size: 17px; color: var(--accent-on-dark); }
+      .insp-eps { font-size: 17px; color: var(--accent); }
+      #insp-badge { font-size: 16px; }
+      thead th { font-size: 15px; color: var(--muted); background: transparent; border-bottom: 1px solid var(--ink); }
+      .insp-cell strong, .kpi-3-val, .stat-big, .rank-big-num, td { font-variant-numeric: lining-nums tabular-nums; }
+      .insp-cell strong { font-family: var(--serif); font-size: 22px; font-weight: 400; }
+      .figure figcaption, .muted-note { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); }
+      .figure figcaption { border-top: none; padding-top: 4px; }
+      .score-tally, .taste-bar, .noir-controls label, .decision-detail, .seat-num, .poster-head, .sim-tag, .fold summary, .hero-authors {
+        font-family: var(--serif);
+        letter-spacing: 0;
+      }
+      .noir-controls label { font-style: italic; font-size: 16px; }
+      .decision-detail { font-size: 16px; font-style: italic; }
+      .sim-tag { font-size: 16px; font-weight: 400; }
+
+      /* Headlines: one colour, roman; Tufte's italic only for subtitles */
+      .hero-title, .sec-title, .noir-film-title, .breakthrough-quote, .pillar h3, .poster-title { font-weight: 400; letter-spacing: -0.015em; }
+      .hero-title em, .sec-title em, .breakthrough-quote em { font-style: inherit; color: inherit; }
+      .noir-band .sec-title em { color: inherit; }
+      .sec-title { font-size: clamp(36px, 3.5vw, 52px); line-height: 1.05; }
+      .sec-deck { font-style: italic; font-size: clamp(18px, 1.2vw, 21px); color: var(--ink-2); max-width: 780px; margin-top: 10px; }
+      .breakthrough-quote { font-size: clamp(26px, 2.5vw, 36px); line-height: 1.25; max-width: 1080px; }
+      .pillar h3 { font-size: 32px; }
+
+      /* Chapter heads: a hanging numeral in the margin column, one hairline under the head */
+      .sec-header { grid-template-columns: 150px minmax(0, 1fr); align-items: start; border-bottom: 1px solid var(--line-strong); padding-bottom: 20px; margin-bottom: 30px; }
+      .noir-band .sec-header { border-bottom: 1px solid rgba(17, 17, 17, 0.35); }
+      .sec-num { display: flex; flex-direction: column; gap: 6px; font-family: var(--serif); letter-spacing: 0; color: var(--muted); }
+      .sec-num b { font-weight: 400; font-size: clamp(58px, 5vw, 84px); line-height: 0.82; letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: lining-nums; }
+      .sec-num span { font-style: italic; font-size: 17px; }
+      .noir-band .sec-num { color: rgba(17, 17, 17, 0.66); }
+      .noir-band .sec-num b { color: var(--accent-on-dark); }
+      .breakthrough-stack > .sec-num { flex-direction: row; align-items: baseline; gap: 16px; }
+      .breakthrough-stack > .sec-num b { font-size: clamp(44px, 4vw, 64px); }
+
+      /* Rules, ledgers and tables: hairlines only */
+      .stat-ledger, .kpi-3 { border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+      .sec-header + .kpi-3 { border-top: none; }
+      .breakthrough-stack { gap: 0; }
+      .breakthrough-stack > .eq-centerpiece { border-top: none; padding-top: 0; }
+      tbody th { font-weight: 400; }
+      .sec-header + .kpi-3 > div { padding-top: 0; }
+      .taste-bar .taste-tag:first-of-type { margin-left: 12px; }
+      .table-wrap { border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); background: transparent; }
+      tr.selected td, tr.selected th { background: rgba(11, 79, 138, 0.06); color: var(--accent); }
+
+      /* Controls: square, hairline, set in the text face */
+      button, select { font-family: var(--serif); font-size: 17px; font-weight: 400; letter-spacing: 0; border-radius: 0; }
+      button { padding: 5px 16px 6px; background: transparent; color: var(--ink); border: 1px solid var(--ink); box-shadow: none; transition: background-color 0.15s ease, color 0.15s ease; }
+      button:hover:not(:disabled) { background: rgba(17, 17, 17, 0.05); border-color: var(--ink); }
+      button[aria-pressed="true"], button[aria-pressed="true"]:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+      .btn-accent, .btn-accent:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fffff8; }
+      .btn-accent:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+      .btn-signal { color: var(--signal); border-color: var(--signal); background: transparent; }
+      .btn-signal:hover:not(:disabled) { background: rgba(193, 18, 31, 0.06); }
+      .btn-signal[aria-pressed="true"], .btn-signal[aria-pressed="true"]:hover { background: var(--signal); border-color: var(--signal); color: #fffff8; }
+
+      /* Button roles, used everywhere:
+         primary  = filled prussian, one forward action per area (.btn-accent)
+         action   = ink outline (plain <button>)
+         toggle / choice = ink outline, filled ink while on (.toggle, .choice, aria-pressed)
+         link     = italic text with a hairline underline (.quiet-link, masthead, Enlarge)
+         index    = words between hairlines, the chosen one underlined (ε, rounds, steps, plates) */
+      button.small { font-size: 15px; padding: 3px 12px 4px; }
+      .choice { min-width: 112px; }
+      .toggle[aria-pressed="true"], .toggle[aria-pressed="true"]:hover,
+      .choice[aria-pressed="true"], .choice[aria-pressed="true"]:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+      .zoom-figure, #close-figure, .quiet-link, .mast-tools button { font-style: italic; }
+      /* Choices read like an index: words between hairlines, the chosen one underlined */
+      .sim-eps, .par-eps, [data-case-card], [data-plate-idx] { border: none; border-left: 1px solid var(--line); background: transparent; color: var(--muted); padding: 2px 16px 6px; }
+      .seg-row > :is(.sim-eps, .par-eps, [data-case-card]):first-child, .carousel-tabs > [data-plate-idx]:first-child { border-left: none; padding-left: 0; }
+      .seg-row:has(> .sim-eps), .seg-row:has(> .par-eps), .seg-row:has(> [data-case-card]), .carousel-tabs { gap: 0; }
+      :is(.sim-eps, .par-eps, [data-case-card], [data-plate-idx]):hover:not(:disabled) { background: transparent; color: var(--ink); }
+      :is(.sim-eps, .par-eps, [data-case-card], [data-plate-idx])[aria-pressed="true"],
+      :is(.sim-eps, .par-eps, [data-case-card], [data-plate-idx])[aria-pressed="true"]:hover {
+        background: transparent; color: var(--ink); border-color: var(--line);
+        text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 7px;
+      }
+      select {
+        appearance: none; -webkit-appearance: none; border: none; border-bottom: 1px solid var(--ink);
+        background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6' fill='none' stroke='%23111111' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 2px center;
+        padding: 2px 20px 3px 2px; color: var(--ink);
+      }
+
+
+      /* Pipeline steps as a timeline: a rule above each step, inked up to the current one */
+      .stage-tabs { border: none; gap: 20px; }
+      .stage-tabs button, .stage-tabs button:hover:not(:disabled) {
+        border: none; border-top: 2px solid rgba(17, 17, 17, 0.14); background: transparent;
+        color: var(--muted); padding: 12px 0 4px; text-align: left; font-size: 18px;
+      }
+      .stage-tabs button:hover:not(:disabled) { color: var(--ink); }
+      .stage-tabs button:has(~ button[aria-pressed="true"]) { border-top-color: rgba(11, 79, 138, 0.45); color: var(--ink-2); }
+      .stage-tabs button[aria-pressed="true"], .stage-tabs button[aria-pressed="true"]:hover { background: transparent; border-top: 2px solid var(--accent); color: var(--ink); }
+
+      /* Masthead: a running head with text links */
+      .masthead { background: rgba(243, 234, 214, 0.95); border-bottom: 1px solid var(--line-strong); }
+      .mast-brand { font-family: var(--serif); font-size: 19px; font-weight: 400; letter-spacing: 0; }
+      .mast-brand em { font-style: italic; color: inherit; }
+      .mast-square { display: none; }
+      .mast-nav { gap: 22px; }
+      .mast-nav a { font-family: var(--serif); font-size: 17px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
+      .mast-nav a i { font-style: italic; color: var(--muted); margin-right: 4px; }
+      .mast-nav a:hover, .mast-nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+      .mast-tools { gap: 20px !important; }
+      .mast-tools button, .mast-tools button:hover:not(:disabled) { border: none; background: transparent; padding: 3px 0; font-size: 17px; font-style: italic; color: var(--ink-2); border-bottom: 1px solid transparent; }
+      .mast-tools button:hover:not(:disabled), .mast-tools button[aria-expanded="true"] { color: var(--accent); border-bottom-color: var(--accent); background: transparent; }
+      .read-progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); pointer-events: none; }
+
+      /* Cover: title and colophon across the top, the thesis and a ledger of four figures beneath */
+      .hero-inner { justify-content: center; gap: clamp(26px, 3.4vh, 40px); }
+      .hero-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 40px; align-items: end; padding-bottom: 22px; border-bottom: 1px solid var(--line-strong); }
+      .hero-title { font-size: clamp(64px, 7.4vw, 116px); line-height: 0.95; }
+      .hero-sub { margin-top: 14px; font-family: var(--serif); font-style: italic; font-size: clamp(21px, 1.8vw, 28px); line-height: 1.3; color: var(--ink-2); max-width: 820px; }
+      .hero-colophon { display: grid; gap: 4px; font-size: 17px; color: var(--ink-2); }
+      .hero-colophon .hero-authors { font-size: 21px; color: var(--ink); margin-bottom: 4px; border: none; padding: 0; }
+      .hero-colophon p:not(.hero-authors) { font-style: italic; color: var(--muted); }
+      .hero-colophon button { justify-self: start; margin-top: 14px; }
+      .cover-thesis { margin: 0; max-width: 980px; font-size: clamp(24px, 2.2vw, 34px); line-height: 1.38; color: var(--ink); }
+      .cover-thesis em { font-style: normal; color: var(--accent); }
+      .stat-ledger { margin-top: 4px; }
+      .stat-cell { padding: 14px 18px 12px; }
+      .stat-big { font-size: clamp(48px, 5vw, 80px); line-height: 1; margin: 10px 0 8px; letter-spacing: -0.02em; }
+      .stat-cell { padding: 20px 22px 18px; }
+      .stat-cell.is-signal .stat-big { color: var(--accent); }
+      .stat-cell.is-accent .stat-big, .stat-cell.is-signal .stat-big, .stat-cell.is-pine .stat-big,
+      .kpi-3-val.is-accent, .kpi-3-val.is-signal, .kpi-3-val.is-pine { color: var(--ink); }
+      .stat-cap { font-size: 16px; font-style: italic; color: var(--muted); }
+
+      /* Panels and plates: flat, on the page itself; hairlines instead of cards */
+      .instrument { background: transparent; border: none; padding: 0; }
+      .inspector-plate { background: transparent; border: none; border-top: 1px solid var(--line-strong); padding: 16px 0 0; }
+      .inspector-plate.bad { background: transparent; border-top: 2px solid var(--signal); }
+      .instrument-head { border-bottom: 1px solid var(--line); }
+      .svg-plate, .figure { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 0; box-shadow: none; outline: none; }
+      /* the same paper grain lies over plates and their images, so a figure reads as printed on the page */
+      .svg-plate::after, .figure::after { content: ""; position: absolute; inset: 0; background-image: var(--grain); pointer-events: none; }
+      .figure { padding: 20px 22px; }
+      .eq-card-lg { background: transparent; border: none; border-bottom: 1px solid var(--line); padding: 8px 0 20px; }
+      .eq-card-lg + .eq-card-lg { padding-top: 20px; }
+      .eq-what { font-style: italic; font-weight: 400; color: var(--ink-2); }
+      .eq-symbols strong { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 17px; }
+      .eq-num { font-family: var(--serif); font-weight: 400; font-size: 20px; }
+      .mono-callout { background: none; border: none; padding: 0; font-size: 17px; font-style: italic; color: var(--ink-2); }
+      .mono-callout strong { font-style: normal; font-weight: 400; color: var(--ink); }
+      .fold { background: none; border: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; padding: 12px 0; }
+      .noir-band .fold { background: none; border-color: var(--noir-line); }
+      .fold summary { list-style: none; font-size: 18px; font-weight: 400; display: flex; align-items: baseline; gap: 12px; }
+      .fold summary::-webkit-details-marker { display: none; }
+      .fold summary::before { content: "+"; font-size: 22px; line-height: 1; color: var(--accent); width: 14px; }
+      .noir-band .fold summary::before { color: var(--accent-on-dark); }
+      .fold[open] > summary::before { content: "−"; }
+      .zoom-figure, .zoom-figure:hover:not(:disabled), #close-figure, #close-figure:hover:not(:disabled) {
+        border: none; border-bottom: 1px solid var(--line-strong); background: transparent; padding: 1px 0; margin-top: 12px; font-size: 16px; font-style: italic;
+      }
+      .zoom-figure::after { content: " ↗"; font-style: normal; }
+      dialog { border: 1px solid var(--line-strong); border-radius: 0; background: var(--paper); padding: 22px 26px; }
+      dialog::backdrop { background: rgba(15, 18, 23, 0.86); }
+      #figure-dialog-title { font-family: var(--serif) !important; font-style: italic; font-weight: 400; font-size: 18px !important; }
+
+      /* In-page SVG charts use the text face; labels get a paper halo */
+      #laplace-svg text, #pareto-svg text { font-family: var(--serif); letter-spacing: 0; }
+      #pareto-svg .pt-label { paint-order: stroke; stroke: #f3ead6; stroke-width: 5px; stroke-linejoin: round; }
+
+      /* Laplace lab rows: a marginal rule and coloured title mark the lost film */
+      .sim-name { font-weight: 400; font-size: 18px; }
+      .sim-row.is-lost, .sim-row.is-recalled { background: none; }
+      .sim-row.is-lost { box-shadow: inset 2px 0 0 var(--signal); }
+      .sim-row.is-lost .sim-name { color: var(--signal); }
+      .sim-row.is-recalled { box-shadow: inset 2px 0 0 var(--accent); }
+      .sim-track { height: 5px; background: linear-gradient(90deg, rgba(31,110,74,0.5) 0% 6.7%, rgba(17,17,17,0.12) 6.7% 66.7%, rgba(193,18,31,0.28) 66.7% 100%); }
+      .sim-dot { width: 11px; height: 11px; border-radius: 50%; }
+
+      /* Screening room: the two duel chapters sit on a silver-screen band, framed by film perforations */
+      .screen-band { background: var(--screen); position: relative; border-bottom: 1px solid var(--line); }
+      .screen-band::before, .screen-band::after {
+        content: ""; position: absolute; left: 0; right: 0; height: 8px; pointer-events: none;
+        background: repeating-linear-gradient(90deg, transparent 0 16px, rgba(17, 17, 17, 0.13) 16px 28px, transparent 28px 44px);
+      }
+      .screen-band::before { top: 14px; }
+      .screen-band::after { bottom: 14px; }
+      .noir-stage, .bill-panel { background: transparent; border: none; border-top: 1px solid var(--ink); border-radius: 0; padding: 20px 0 0; }
+      .noir-film-meta { color: var(--accent); }
+      .noir-film-title, .poster-title, .decision, .rank-big-num { color: var(--ink); }
+      .poster-card { background: transparent; border: none; border-top: 1px solid rgba(17, 17, 17, 0.3); padding: 14px 0 0; }
+      .poster-card.winner { box-shadow: inset 0 2px 0 var(--pine); border-color: transparent; }
+      .poster-badge { border: none; padding: 0; font-style: italic; color: var(--muted); }
+      .poster-card.winner .poster-badge { color: var(--pine); }
+      .poster-head { font-style: italic; font-size: 16px; color: var(--muted); }
+      .poster-snippet { color: var(--ink-2); }
+      .rank-readout { border: 1px solid rgba(17, 17, 17, 0.3); border-radius: 0; background: transparent; }
+      .rank-readout.lost-state { border-color: var(--signal); background: transparent; }
+      .rank-readout.lost-state .rank-big-num { color: var(--signal); }
+      .track-bar { height: 6px; background: rgba(17, 17, 17, 0.08); }
+      .zone-home { background: rgba(31, 110, 74, 0.6); }
+      .zone-pool { background: rgba(11, 79, 138, 0.2); }
+      .zone-out { background: rgba(193, 18, 31, 0.35); }
+      .rank-pin { width: 14px; height: 14px; border-radius: 50%; background: var(--plate); border: 2px solid var(--ink); }
+      .rank-pin.in-home { background: var(--pine); }
+      .rank-pin.out-pool { background: var(--signal); }
+      .track-labels { font-size: 15px; color: var(--muted); }
+      .score-meter { height: 3px; background: rgba(17, 17, 17, 0.1); }
+      .score-meter span { background: var(--accent); }
+      .rating-pill { border: none; border-bottom: 1px dotted currentColor; background: none !important; padding: 0 0 1px; font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--ink-2); }
+      .rating-pill.hit { color: var(--pine); }
+      .rating-pill.miss { color: var(--signal); }
+      .verdict-box { background: none; border: none; color: var(--pine); padding: 4px 0; font-style: italic; }
+      .verdict-box.cost-note { background: none; color: var(--signal); }
+      .decision-strip { border: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: none; padding: 14px 0; }
+      .decision { font-weight: 400; font-size: 20px; }
+      .decision-detail { color: var(--ink-2); }
+      .noir-toolbar { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .noir-controls label { color: var(--ink-2); }
+      .taste-bar { gap: 0; font-style: italic; font-size: 16px; color: var(--muted); }
+      .taste-tag { border: none; background: none; padding: 0; font-family: var(--serif); font-style: normal; font-size: 18px; color: var(--ink); }
+      .taste-tag + .taste-tag::before { content: "/"; margin: 0 12px; color: rgba(17, 17, 17, 0.3); }
+      .seats { border-top: 1px solid var(--line); }
+      .seats li { font-family: var(--serif); font-size: 18px; color: var(--ink); border-bottom-color: var(--line); }
+      .seats li:last-child { background: none; box-shadow: inset 2px 0 0 var(--accent); border-bottom-color: var(--line); color: var(--ink); font-weight: 400; padding-left: 12px; }
+      .seats li:last-child .seat-num { color: var(--accent); }
+      .seats.scrambled li { background: none; color: var(--signal); border-bottom-color: rgba(193, 18, 31, 0.3); }
+      .seat-num { font-size: 15px; font-style: italic; font-weight: 400; color: var(--muted); }
+      .score-tally { border: none; padding: 0; font-size: 17px; font-style: italic; color: var(--ink-2); }
+      .score-tally strong { color: var(--accent); }
+      .breakthrough-quote { color: var(--ink); }
+      .eq-centerpiece { background: transparent; border: none; border-top: 1px solid var(--ink); padding: 24px 0 0; }
+      .pillar { border-top: none; padding-top: 0; }
+      .refs-head { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 22px; color: var(--ink); }
+      .pillar-k { color: var(--accent); }
+      .pillar h3 { color: var(--ink); }
+      .pillar p, .ref-list { color: var(--ink-2); }
+      .ref-list strong { color: var(--ink); font-weight: 400; }
+
+      /* Figure deck: back plates are blank sheets, so nothing ghosts through */
+      .plate-slide { border: 1px solid var(--line); background: var(--paper); }
+      .plate-slide[data-depth="0"] { background: var(--paper); }
+      .figure.plate-slide:not([data-depth="0"]) { position: absolute; }
+      .plate-slide[data-depth="0"] { box-shadow: none; }
+      .plate-slide > * { transition: visibility 0s linear 0.3s; }
+      .plate-slide[data-depth="0"] > * { transition-delay: 0s; }
+      .plate-slide:not([data-depth="0"]) > * { visibility: hidden; }
+      .plate-slide.is-leaving-left > * { visibility: visible; }
+      .plate-slide[data-depth="1"] { background: #efe5cf; box-shadow: none; }
+      .plate-slide[data-depth="2"] { background: #e7dbc0; }
+      .plate-slide[data-depth="3"] { background: #dfd1b3; }
+
+      /* Presenter key guide: a printed slip */
+      .key-guide {
+        position: fixed; right: 24px; bottom: 24px; z-index: 80; width: min(440px, calc(100vw - 48px));
+        background: var(--paper); color: var(--ink); border: 1px solid var(--line-strong); padding: 20px 24px 16px;
+      }
+      .key-guide h4 { font-family: var(--serif); font-weight: 400; font-style: italic; font-size: 24px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line-strong); }
+      .key-guide dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; margin: 0; font-size: 17px; }
+      .key-guide dt { white-space: nowrap; }
+      .key-guide dd { margin: 0; color: var(--ink-2); }
+      .key-guide kbd { font-family: var(--serif); font-size: 17px; padding: 0 2px; border-bottom: 1px solid var(--accent); }
+      .key-guide .muted-note { margin-top: 12px; font-size: 15px; }
+      .key-guide .muted-note kbd { font-size: 15px; }
+
+      /* Chapter marker: a running foot, not a floating pill */
+      .chapter-toast {
+        position: fixed; left: clamp(18px, 2.6vw, 40px); bottom: 22px; z-index: 70; opacity: 0; transform: translateY(6px); pointer-events: none;
+        padding: 5px 2px; background: var(--paper); color: var(--ink); border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
+        font-family: var(--serif); font-style: italic; font-size: 19px; transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      .chapter-toast.show { opacity: 1; transform: translateY(0); }
+
+      @media (max-width: 960px) {
+        .hero-head { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 600px) {
+
+        .flow-foot { display: none; }
+        .sec-header { grid-template-columns: 1fr; }
+        .sec-num { flex-direction: row; align-items: baseline; gap: 14px; }
+        .sec-num b { font-size: 48px; }
+      }
+
+      /* =====================================================================
+         02 · BEAT THE RANKER — one film's journey along the rank axis
+      ===================================================================== */
+      .duel-bar { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+      .film-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 32px; flex-wrap: wrap; }
+      .film-head .noir-film-title { font-size: clamp(32px, 3vw, 46px); line-height: 1.05; margin-top: 2px; }
+      #film-future { margin: 0; }
+      .bill-panel .taste-bar { display: block; margin: 10px 0 6px; font-size: 15px; line-height: 1.5; }
+      .bill-panel .taste-bar .taste-tag { font-size: 16px; }
+      .taste-bar > span:first-child { margin-right: 8px; }
+      .taste-bar .taste-tag:first-of-type { margin-left: 0; }
+
+      .journey { position: relative; height: 140px; margin: 8px 0 26px; }
+      .j-track { position: absolute; left: 0; right: 0; top: 98px; height: 6px; display: flex; }
+      .j-zone { height: 100%; }
+      .j-home { width: 12%; background: rgba(31, 110, 74, 0.55); }
+      .j-pool { width: 62%; background: rgba(11, 79, 138, 0.22); }
+      .j-lost { flex: 1; background: linear-gradient(90deg, #dcd9d2, rgba(220, 217, 210, 0.15)); }
+      .j-names span { position: absolute; top: 114px; font-style: italic; font-size: 15px; color: var(--muted); white-space: nowrap; }
+      .jg { position: absolute; top: 95px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 1.5px solid var(--muted); background: var(--paper); opacity: 0; transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease; }
+      .jg.on { opacity: 1; }
+      .j-trail { position: absolute; top: 100px; height: 0; border-top: 1.5px dashed rgba(17, 17, 17, 0.35); opacity: 0; transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1), width 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease; }
+      .j-trail.on { opacity: 1; }
+      .jm { position: absolute; top: 0; left: 50%; width: 0; height: 108px; transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1); color: var(--accent); }
+      .jm-label { position: absolute; bottom: 40px; left: 0; transform: translateX(-50%); display: grid; justify-items: center; white-space: nowrap; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+      .jm.edge-left .jm-label { transform: translateX(-8px); justify-items: start; }
+      .jm.edge-right .jm-label { transform: translateX(calc(-100% + 8px)); justify-items: end; }
+      .jm-label b { font-weight: 400; font-size: clamp(38px, 3.4vw, 52px); line-height: 1; color: currentColor; font-variant-numeric: lining-nums; }
+      .jm-label span { font-style: italic; font-size: 16px; color: var(--muted); }
+      .jm-stem { position: absolute; left: -0.5px; bottom: 10px; width: 1px; height: 30px; background: currentColor; }
+      .jm-dot { position: absolute; left: -9px; bottom: -9px; width: 18px; height: 18px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px var(--paper); }
+      .jm.in-lost { color: #8a8880; }
+      .jm.in-home { color: var(--pine); }
+      .jm.in-home .jm-dot { animation: seat-pulse 1.2s ease 0.9s 2; }
+      .jm.in-home.is-cost { color: var(--signal); }
+      .jm.in-home.is-cost .jm-dot { animation-name: seat-pulse-cost; }
+      @keyframes seat-pulse-cost { 0%, 100% { box-shadow: 0 0 0 4px var(--paper); } 50% { box-shadow: 0 0 0 4px var(--paper), 0 0 0 12px rgba(193, 18, 31, 0.16); } }
+      @keyframes seat-pulse { 0%, 100% { box-shadow: 0 0 0 4px var(--paper); } 50% { box-shadow: 0 0 0 4px var(--paper), 0 0 0 12px rgba(31, 110, 74, 0.18); } }
+
+      .duel-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+      .story .stage-tabs { margin-bottom: 20px; }
+      .story-note { margin: 0; font-size: clamp(21px, 1.7vw, 27px); line-height: 1.38; color: var(--ink); max-width: 760px; }
+      .story-note b { font-weight: 400; color: var(--accent); }
+      .story-note.lost b { color: #6a6a66; }
+      #position-detail { margin-top: 10px; }
+      .story-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 26px; }
+      .next-step { font-size: 19px; padding: 9px 24px 10px; }
+      .next-step::after { content: " →"; }
+      .next-step.is-restart::after { content: " ↺"; }
+      .quiet-link, .quiet-link:hover:not(:disabled) { border: none; background: transparent; padding: 2px 0; font-style: italic; color: var(--muted); border-bottom: 1px solid rgba(17, 17, 17, 0.25); }
+      .quiet-link:hover:not(:disabled) { color: var(--ink); border-bottom-color: var(--ink); }
+      .key-hint { font-style: italic; font-size: 15px; color: var(--muted); }
+      .key-hint kbd { font-family: var(--serif); font-style: normal; border-bottom: 1px solid var(--accent); padding: 0 3px; }
+      .fade-in { animation: note-in 0.5s ease both; }
+      @keyframes note-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+      .bill-panel { border-top: 1px solid var(--ink); padding-top: 14px; }
+      .bill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .seats li:last-child { transition: background-color 0.4s ease; }
+      .seats li.seat-in { animation: seat-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; background: rgba(31, 110, 74, 0.08); box-shadow: inset 2px 0 0 var(--pine); }
+      .seats li.seat-in .seat-num { color: var(--pine); }
+      .seats li.seat-in.seat-cost { background: rgba(193, 18, 31, 0.06); box-shadow: inset 2px 0 0 var(--signal); }
+      .seats li.seat-in.seat-cost .seat-num { color: var(--signal); }
+      @keyframes seat-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
+      .poster-card { transition: opacity 0.5s ease, box-shadow 0.4s ease; }
+      .poster-card.chosen { box-shadow: inset 0 3px 0 var(--ink); }
+      .poster-card.chosen .poster-badge { color: var(--ink); font-style: normal; }
+      .poster-card.set-aside { opacity: 0.38; }
+      .seats li.seat-kept { animation: seat-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; background: rgba(17, 17, 17, 0.04); box-shadow: inset 2px 0 0 var(--ink); }
+      #guess-feedback { font-size: 19px; line-height: 1.45; margin-top: 18px; }
+      .plot-excerpt { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+      .duel-settings { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 26px; margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 16px; }
+      .settings-title { font-style: italic; color: var(--muted); }
+      .duel-settings label { display: inline-flex; align-items: baseline; gap: 8px; font-style: italic; color: var(--ink-2); }
+      .duel-settings select { font-size: 16px; }
+
+      @media (max-width: 960px) {
+        .film-head, .duel-grid { grid-template-columns: 1fr; }
+        .j-names span { font-size: 13px; }
+        .j-names span:nth-child(2) { display: none; }
+      }
+
+      /* =====================================================================
+         LAPTOP FIT — every chapter fits one screen from 1366×768 upward.
+         Vertical sizes follow the viewport height; figures never exceed the room left under their heading.
+      ===================================================================== */
+      :root { --mast: 54px; --room: calc(100vh - var(--mast)); }
+      .graph-band { min-height: var(--room); }
+      .band-inner { padding-top: clamp(18px, 3.4vh, 44px); padding-bottom: clamp(18px, 3.4vh, 44px); }
+      .hero-inner { min-height: var(--room); padding-top: clamp(18px, 4vh, 48px); padding-bottom: clamp(18px, 4vh, 48px); gap: clamp(16px, 3vh, 36px); }
+      .hero-title { font-size: clamp(52px, min(7.4vw, 12vh), 116px); }
+      .cover-thesis { font-size: clamp(20px, min(2.2vw, 3.6vh), 34px); }
+      .stat-big { font-size: clamp(38px, min(5vw, 8vh), 80px); }
+      .stat-cell { padding-top: clamp(10px, 2vh, 20px); padding-bottom: clamp(10px, 2vh, 18px); }
+      .sec-header { padding-bottom: clamp(10px, 1.8vh, 20px); margin-bottom: clamp(12px, 2.6vh, 30px); }
+      .sec-title { font-size: clamp(28px, min(3.5vw, 5.6vh), 52px); }
+      .sec-num b { font-size: clamp(42px, min(5vw, 8.4vh), 84px); }
+      .sec-deck { font-size: clamp(16px, min(1.2vw, 2.3vh), 21px); margin-top: 6px; }
+      .kpi-3 > div { padding-top: clamp(8px, 1.4vh, 14px); padding-bottom: clamp(8px, 1.4vh, 14px); }
+      .kpi-3-val { font-size: clamp(26px, min(3vw, 5vh), 42px); }
+      .sec-header + .kpi-3 { margin-bottom: clamp(12px, 2vh, 28px) !important; }
+
+      /* figures: as large as the screen allows, never taller */
+      .figure { padding: clamp(12px, 2vh, 22px) clamp(14px, 1.6vw, 22px); }
+      .fig-banner { margin-bottom: clamp(6px, 1vh, 12px); padding-bottom: clamp(6px, 1vh, 10px); }
+      .plate-stack { min-height: 0; }
+      .plate-slide img { max-height: max(240px, calc(var(--room) - 330px)); width: auto; max-width: 100%; }
+      .plate-stack-stage { padding-bottom: 24px; }
+      .figure figcaption { margin-top: 6px; }
+      .zoom-figure { margin-top: 6px; }
+      #pareto-svg { max-height: max(260px, calc(var(--room) - 330px)); }
+      #laplace-svg { max-height: max(160px, calc(var(--room) - 470px)); }
+      .sim-row { padding-top: clamp(4px, 0.9vh, 10px); padding-bottom: clamp(4px, 0.9vh, 10px); }
+
+      /* formulation */
+      .eq-card-lg { padding: clamp(4px, 1vh, 8px) 0 clamp(10px, 2vh, 20px); }
+      .eq-card-lg + .eq-card-lg { padding-top: clamp(10px, 2vh, 20px); }
+      .eq-strip { gap: clamp(8px, 1.6vh, 20px); }
+      math { font-size: clamp(20px, min(2.4vw, 4vh), 35px); }
+      .eq-math { padding: clamp(2px, 0.8vh, 10px) 0; }
+
+      /* 02 duel */
+      .duel-bar { margin-bottom: clamp(8px, 1.6vh, 18px); gap: 10px 28px; }
+      .duel-bar .duel-settings { margin: 0; padding: 0; border: none; gap: 6px 20px; font-size: 15px; }
+      .duel-bar .duel-settings .settings-title { display: none; }
+      .duel-bar .duel-settings select { font-size: 15px; }
+      .film-head .noir-film-title { font-size: clamp(26px, min(3vw, 5vh), 46px); }
+      .journey { height: clamp(108px, 15vh, 140px); margin: clamp(2px, 0.8vh, 8px) 0 clamp(14px, 2.6vh, 26px); }
+      .j-track { top: calc(100% - 42px); }
+      .jg { top: calc(100% - 45px); }
+      .j-trail { top: calc(100% - 40px); }
+      .j-names span { top: calc(100% - 26px); }
+      .jm { height: calc(100% - 32px); }
+      .jm-label b { font-size: clamp(30px, min(3.4vw, 5.4vh), 52px); }
+      .story .stage-tabs { margin-bottom: clamp(10px, 2vh, 20px); }
+      .stage-tabs button, .stage-tabs button:hover:not(:disabled) { padding-top: clamp(6px, 1.2vh, 12px); }
+      .story-note { font-size: clamp(18px, min(1.7vw, 3vh), 27px); }
+      .story-actions { margin-top: clamp(12px, 2.4vh, 26px); }
+      .seats li { padding-top: clamp(3px, 0.7vh, 9px); padding-bottom: clamp(3px, 0.7vh, 9px); font-size: clamp(15px, 2.1vh, 18px); }
+      .bill-panel .taste-bar { margin: 6px 0 4px; }
+      .poster-card { gap: clamp(4px, 0.8vh, 10px); padding-top: clamp(8px, 1.4vh, 14px); }
+      .poster-title { font-size: clamp(20px, 3vh, 26px); }
+      .decision-strip { padding: clamp(8px, 1.4vh, 14px) 0; margin-top: clamp(8px, 1.4vh, 14px); }
+      #guess-feedback { margin-top: clamp(8px, 1.4vh, 18px); font-size: clamp(16px, 2.3vh, 19px); }
+      .duel-top { margin-bottom: clamp(8px, 1.4vh, 16px); }
+
+      .duel-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+      .seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 28px; }
+      .seats li:last-child { padding-left: 10px; }
+      .story .fold { margin-top: clamp(12px, 2vh, 20px); }
+      #confirmation figure.figure img { max-height: max(200px, calc(var(--room) * 0.66 - 262px)); width: auto; max-width: 100%; margin: 0 auto; }
+      .figure img, .plate-slide img { object-fit: contain; }
+      #exploration figure.figure img { max-height: max(190px, calc(var(--room) * 0.62 - 250px)); width: auto; max-width: 100%; margin: 0 auto; }
+      .plate-slide img { max-height: max(220px, calc(var(--room) - 440px)); }
+      #pareto-svg { max-height: max(240px, calc(var(--room) - 425px)); }
+      .figure { display: flow-root; }
+      .figure > figcaption { display: inline-block; max-width: calc(100% - 120px); }
+      .figure > .zoom-figure { float: right; margin-top: 8px; }
+      @media (max-height: 920px) {
+        .bill-panel .taste-bar { display: none; }
+        .journey { height: clamp(100px, 13vh, 124px); }
+        .film-head { margin-bottom: 0; }
+      }
+      #replay.at-seat .film-head { display: none; }
+      #replay:not(.at-seat) .seat-verdict { display: none; }
+      .seat-verdict .decision { font-size: clamp(16px, 2.3vh, 19px); line-height: 1.45; }
+      .decision-detail:empty { display: none; }
+      @media (max-height: 1000px) {
+        .poster-snippet { display: none; }
+        .poster-title { font-size: clamp(19px, 2.6vh, 24px); }
+      }
+      @media (max-height: 880px) {
+        #replay.at-seat .journey { height: 92px; margin-bottom: 10px; }
+        #replay.at-seat .jm-label b { font-size: 30px; }
+        .seat-verdict .decision-strip { padding: 6px 0; margin-top: 6px; }
+        .seat-verdict #guess-feedback { margin-top: 6px; }
+      }
+      @media (max-height: 860px) {
+        .bill-panel .taste-bar { display: none; }
+        .film-head #film-future { font-size: 15px; }
+      }
+      @media (max-height: 800px) {
+        .hero-sub { margin-top: 8px; }
+        .stat-cap { font-size: 14px; }
+        .fold { padding: 8px 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .plate-slide, .sim-dot, .rank-pin, .chapter-toast { transition: none !important; }
+      }
+
+      @media (max-width: 960px) {
+        .graph-band, .noir-band { min-height: auto; display: block; }
+        .masthead-inner { flex-wrap: wrap; }
+        .mast-nav { display: none; }
+        .plate-stack-stage { padding-right: 18px; padding-bottom: 24px; }
+        .plate-stack { min-height: 320px; }
+        .plate-slide[data-depth="1"] { transform: translate3d(8px, 8px, 0) scale(0.985); }
+        .plate-slide[data-depth="2"] { transform: translate3d(16px, 16px, 0) scale(0.97); }
+        .plate-slide[data-depth="3"] { transform: translate3d(16px, 16px, 0) scale(0.955); opacity: 0; pointer-events: none; }
+        .hero-grid, .stat-ledger, .sec-header, .split-64, .split-68, .split-50, .eq-strip, .eq-centerpiece, .kpi-3, .rank-hero, .duel-pair, .plates-grid-2, .pillars-3 {
+          grid-template-columns: 1fr;
+        }
+        .hero-col-right { border-left: none; border-top: 1.5px solid var(--ink); padding-left: 0; padding-top: 18px; }
+        .stat-cell { border-right: none; border-bottom: 1px solid var(--line); padding: 14px 0; }
+        .stat-cell:last-child { border-bottom: none; }
+        .kpi-3 > div { border-right: none; border-bottom: 1px solid var(--line); padding: 10px 0; }
+        .stage-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sim-row { grid-template-columns: 130px 1fr 78px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="mast-brand" href="#cover" style="text-decoration:none"><span class="mast-square"></span><span>Lost Movies</span></a>
+        <nav class="mast-nav" aria-label="Monograph sections">
+          <a href="#dp-lab"><i>01</i> DP Lab</a>
+          <a href="#replay"><i>02</i> Duel</a>
+          <a href="#results"><i>03</i> Trade-offs</a>
+          <a href="#confirmation"><i>04</i> Held-Out</a>
+          <a href="#exploration"><i>05</i> Evolution</a>
+          <a href="#research"><i>06</i> Figures</a>
+          <a href="#method"><i>07</i> Summary</a>
+        </nav>
+        <div class="mast-tools" style="display:flex;align-items:center;gap:8px">
+          <button type="button" id="btn-keys" title="Presenter keys (?)" aria-expanded="false" aria-controls="key-guide">Keys ?</button>
+          <button type="button" id="btn-fs" title="Fullscreen (F)">Fullscreen</button>
+        </div>
+      </div>
+      <span class="read-progress" id="read-progress" aria-hidden="true"></span>
+    </header>
+
+    <aside class="key-guide" id="key-guide" aria-label="Presenter keys" hidden>
+      <h4>Presenter keys</h4>
+      <dl>
+        <dt><kbd>↓</kbd> <kbd>↑</kbd></dt><dd>Next / previous screen (stays inside tall chapters)</dd>
+        <dt><kbd>1</kbd>–<kbd>7</kbd></dt><dd>Jump to chapter 01–07 · <kbd>0</kbd> cover</dd>
+        <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Duel: previous / next pipeline step</dd>
+        <dt><kbd>B</kbd></dt><dd>Duel: reveal / hide the future rating</dd>
+        <dt><kbd>R</kbd></dt><dd>Reset the duel to its opening state</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Figures: flip plates</dd>
+        <dt><kbd>F</kbd></dt><dd>Fullscreen</dd>
+        <dt><kbd>?</kbd> <kbd>Esc</kbd></dt><dd>Show / hide this card</dd>
+      </dl>
+      <p class="muted-note">Projector too small? Use <kbd>Ctrl</kbd> + <kbd>+</kbd> to enlarge the whole page.</p>
+    </aside>
+    <div class="chapter-toast" id="chapter-toast" aria-live="polite"></div>
+
+    <main>
+      <!-- ===============================================================
+           COVER SPREAD — QUIET EDITORIAL MONOCHROME
+      =============================================================== -->
+      <section class="graph-band" id="cover">
+        <div class="hero-inner">
+          <header class="hero-head">
+            <div>
+              <h1 class="hero-title">Lost Movies</h1>
+              <p class="hero-sub">Exposure recovery and utility trade-offs under user-level differential privacy</p>
+            </div>
+            <div class="hero-colophon">
+              <p>MovieLens 1M, CMU plot summaries, Qwen3 embeddings</p>
+              <button type="button" class="btn-accent" id="start-tour">Begin the demonstration ↓</button>
+            </div>
+          </header>
+
+          <p class="cover-thesis">Protecting training users with Laplace noise pushes <em id="hero-lost-inline">284.9</em> future 4–5★ film events out of the top 100 per 100 requests. Plot recall brings <span id="hero-rec-inline">42.5</span> back; the original ranker shows none on the homepage. Calibration, ε = 0.5.</p>
+
+          <div class="stat-ledger">
+            <div class="stat-cell is-signal">
+              <span class="stat-idx">Lost · calibration, ε = 0.5</span>
+              <strong class="stat-big" id="hero-lost">284.9</strong>
+              <span class="stat-cap">Future 4–5★ film events / 100 requests</span>
+            </div>
+            <div class="stat-cell is-accent">
+              <span class="stat-idx">v1 · held-out, ε = 0.5</span>
+              <strong class="stat-big" id="hero-held">1.32</strong>
+              <span class="stat-cap">Recovered / 100; quality target not met</span>
+            </div>
+            <div class="stat-cell is-pine">
+              <span class="stat-idx">v3 · calibration, ε = 0.5</span>
+              <strong class="stat-big" id="hero-v3">1.07</strong>
+              <span class="stat-cap">Recovered / 100; no independent confirmation</span>
+            </div>
+            <div class="stat-cell is-pine">
+              <span class="stat-idx">v4 · calibration, ε = 0.5</span>
+              <strong class="stat-big" id="hero-v4">0.44</strong>
+              <span class="stat-cap">Recovered / 100; joint target not met</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           01 · FEEL USER-LEVEL DP + GIANT LECTURE 9 EQUATIONS
+      =============================================================== -->
+      <section class="graph-band" id="dp-lab">
+        <div class="band-inner">
+          <header class="sec-header">
+            <span class="sec-num"><b>01</b><span>Mechanism</span></span>
+            <div>
+              <h2 class="sec-title">Feel User-Level <em>Differential Privacy</em></h2>
+              <p class="sec-deck">Smaller ε widens the noise distribution. Explore the mechanism, then inspect the archived results separately.</p>
+            </div>
+          </header>
+
+          <div class="instrument">
+            <p class="muted-note" id="simulation-disclosure"><strong>Mechanism illustration.</strong> The six film positions are hypothetical, not MovieLens results. The counters below are archived averages for 117 calibration users × 100 noise releases; redrawing this animation does not recompute them.</p>
+            <div class="instrument-head">
+              <div class="seg-row" role="group" aria-label="Simulator privacy budget">
+                <button type="button" class="sim-eps" data-sim-eps="2" aria-pressed="false">ε = 2.0</button>
+                <button type="button" class="sim-eps" data-sim-eps="1" aria-pressed="false">ε = 1.0</button>
+                <button type="button" class="sim-eps" data-sim-eps="0.5" aria-pressed="true">ε = 0.5</button>
+              </div>
+              <div class="seg-row">
+                <button type="button" id="sim-reroll">Redraw illustration</button>
+                <button type="button" id="sim-recall" class="toggle" aria-pressed="false">Recall by plot</button>
+              </div>
+            </div>
+
+            <div class="split-64">
+              <div class="svg-plate">
+                <div class="fig-banner">
+                  <span class="fig-banner-title">Noise added to each film’s popularity</span>
+                  <span class="fig-banner-tag">Smaller ε → wider noise distribution</span>
+                </div>
+                <svg id="laplace-svg" viewBox="0 0 880 290" role="img" aria-label="Live Laplace noise PDF curve"></svg>
+              </div>
+              <div>
+                <div class="fig-banner" style="margin-bottom:0;border-bottom:none">
+                  <span class="fig-banner-title">Six illustrative film positions</span>
+                  <span class="fig-banner-tag">Red: pushed past #100</span>
+                </div>
+                <div class="sim-list" id="sim-film-list" style="margin-top:0"></div>
+                <div class="kpi-3">
+                  <div>
+                    <span class="stat-idx">Archived: lost / 100</span>
+                    <strong class="kpi-3-val is-signal" id="sim-stat-lost">284.9</strong>
+                  </div>
+                  <div>
+                    <span class="stat-idx">Archived: recalled / 100</span>
+                    <strong class="kpi-3-val is-accent" id="sim-stat-rec">42.5</strong>
+                  </div>
+                  <div>
+                    <span class="stat-idx">Archived: homepage / 100</span>
+                    <strong class="kpi-3-val is-signal" id="sim-stat-top10">0.00</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           01B · DEDICATED FULL-VIEWPORT LECTURE 9 FORMAL EQUATIONS (1)-(2)
+      =============================================================== -->
+      <section class="graph-band" id="dp-math">
+        <div class="band-inner">
+          <header class="sec-header">
+            <span class="sec-num"><b>01B</b><span>Formulation</span></span>
+            <div>
+              <h2 class="sec-title">Formal Privacy <em>Model</em></h2>
+              <p class="sec-deck">What the privacy guarantee promises, and why recalling films by their public plots costs nothing extra.</p>
+            </div>
+          </header>
+
+          <!-- GIANT FULL-WIDTH LECTURE 9 NATIVE MATHML FORMULAS (ZERO SCROLLING) -->
+          <div class="eq-strip" style="margin-top:0">
+            <div class="eq-card-lg">
+              <div style="min-width:0">
+                <div class="eq-head-row">
+                  <span class="eq-kicker">Equation 1. User-level (ε, 0)-differential privacy</span>
+                  <span class="eq-what">What it guarantees: hides an entire user's watch history</span>
+                </div>
+                <div class="eq-math">
+                  <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                    <mrow>
+                      <mi mathvariant="normal">Pr</mi>
+                      <mo stretchy="false">[</mo><mi mathvariant="script">A</mi><mo stretchy="false">(</mo><mi>D</mi><mo stretchy="false">)</mo><mo>&#x2208;</mo><mi>S</mi><mo stretchy="false">]</mo>
+                      <mo>&#x2264;</mo>
+                      <msup><mi>e</mi><mi>&#x03B5;</mi></msup>
+                      <mi mathvariant="normal">Pr</mi>
+                      <mo stretchy="false">[</mo><mi mathvariant="script">A</mi><mo stretchy="false">(</mo><msup><mi>D</mi><mo>&#x2032;</mo></msup><mo stretchy="false">)</mo><mo>&#x2208;</mo><mi>S</mi><mo stretchy="false">]</mo>
+                      <mo>,</mo>
+                      <mspace width="1.2em"/>
+                      <mo>&#x2200;</mo><mi>S</mi><mo>&#x2286;</mo><mi mathvariant="normal">Range</mi><mo stretchy="false">(</mo><mi mathvariant="script">A</mi><mo stretchy="false">)</mo>
+                      <mo>,</mo>
+                      <mspace width="0.8em"/>
+                      <msub><mrow><mo stretchy="false">&#x2016;</mo><mi>D</mi><mo>&#x2212;</mo><msup><mi>D</mi><mo>&#x2032;</mo></msup><mo stretchy="false">&#x2016;</mo></mrow><mn>1</mn></msub><mo>&#x2264;</mo><mn>1</mn>
+                    </mrow>
+                  </math>
+                </div>
+                <div class="eq-symbols">
+                  <span><strong>D, D′</strong> = databases differing by one complete user</span>
+                  <span><strong>𝒜</strong> = randomized popularity release</span>
+                  <span><strong>ε ∈ {0.5, 1, 2}</strong> = privacy budget (smaller = stricter)</span>
+                </div>
+              </div>
+              <span class="eq-num">(1)</span>
+            </div>
+
+            <div class="eq-card-lg">
+              <div style="min-width:0">
+                <div class="eq-head-row">
+                  <span class="eq-kicker">Equation 2. ℓ₁-sensitivity &amp; the Laplace mechanism, with post-processing invariance</span>
+                  <span class="eq-what">How we perturb counts &amp; why Qwen plot recall costs Δε = 0</span>
+                </div>
+                <div class="eq-math">
+                  <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                    <mrow>
+                      <mi>&#x0394;</mi><mi>f</mi>
+                      <mo>=</mo>
+                      <munder>
+                        <mi mathvariant="normal">max</mi>
+                        <mrow><msub><mrow><mo stretchy="false">&#x2016;</mo><mi>D</mi><mo>&#x2212;</mo><msup><mi>D</mi><mo>&#x2032;</mo></msup><mo stretchy="false">&#x2016;</mo></mrow><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow>
+                      </munder>
+                      <msub><mrow><mo stretchy="false">&#x2016;</mo><mi>f</mi><mo stretchy="false">(</mo><mi>D</mi><mo stretchy="false">)</mo><mo>&#x2212;</mo><mi>f</mi><mo stretchy="false">(</mo><msup><mi>D</mi><mo>&#x2032;</mo></msup><mo stretchy="false">)</mo><mo stretchy="false">&#x2016;</mo></mrow><mn>1</mn></msub>
+                      <mo>&#x2264;</mo><mn>1</mn>
+                    </mrow>
+                  </math>
+                  <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" style="margin-top:12px">
+                    <mrow>
+                      <mi mathvariant="script">A</mi><mo stretchy="false">(</mo><mi>D</mi><mo>,</mo><mi>f</mi><mo>,</mo><mi>&#x03B5;</mi><mo stretchy="false">)</mo>
+                      <mo>=</mo>
+                      <mi>f</mi><mo stretchy="false">(</mo><mi>D</mi><mo stretchy="false">)</mo>
+                      <mo>+</mo>
+                      <mi mathvariant="bold">t</mi>
+                      <mo>,</mo>
+                      <mspace width="1.1em"/>
+                      <msub><mi>t</mi><mi>i</mi></msub>
+                      <mover><mo>&#x223C;</mo><mi mathvariant="normal">i.i.d.</mi></mover>
+                      <mi mathvariant="normal">Lap</mi>
+                      <mo>(</mo><mfrac><mrow><mi>&#x0394;</mi><mi>f</mi></mrow><mi>&#x03B5;</mi></mfrac><mo>)</mo>
+                    </mrow>
+                  </math>
+                </div>
+                <div class="eq-symbols">
+                  <span><strong>Δf ≤ 1</strong> = each training user splits total ℓ₁ weight ≤ 1</span>
+                  <span><strong>b = 1/ε</strong> = Laplace noise scale</span>
+                  <span><strong>g ∘ 𝒜</strong> = public CMU plot reranking stays (ε, 0)-DP (Dwork &amp; Roth, 2014)</span>
+                </div>
+              </div>
+              <span class="eq-num">(2)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           02 · CINEMA NOIR SCREENING ROOM — BEAT THE RANKER (#10)
+      =============================================================== -->
+      <section class="graph-band" id="replay">
+        <div class="band-inner">
+          <header class="sec-header">
+            <span class="sec-num"><b>02</b><span>Screening room</span></span>
+            <div>
+              <h2 class="sec-title">Beat the Ranker (#10)</h2>
+              <p class="sec-deck">Follow one film a viewer later loved: through privacy noise, back through plot recall, and up to the last seat on the homepage.</p>
+            </div>
+          </header>
+
+          <div class="duel-bar">
+            <div class="seg-row" role="group" aria-label="Replay case">
+              <button type="button" data-case-card="0" aria-pressed="true">Round 1: a rescue</button>
+              <button type="button" data-case-card="1" aria-pressed="false">Round 2: a costly swap</button>
+            </div>
+            <div class="duel-settings">
+            <span class="settings-title">Settings</span>
+            <select id="case-picker" aria-label="Case selector" hidden></select>
+            <label>Privacy budget ε <select id="epsilon" aria-label="Privacy budget epsilon"></select></label>
+            <label>Recall <select id="method-picker" aria-label="Recall method"><option value="hot">Popularity</option><option value="tfidf">TF-IDF</option><option value="qwen" selected>Qwen</option></select></label>
+            <label>Ranker <select id="ranker-picker" aria-label="Homepage ranker"><option value="original">Original</option><option value="single_seat" selected>Slot-10</option></select></label>
+            <label>Swap margin <select id="margin" aria-label="Swap margin"></select></label>
+            </div>
+            <div class="score-tally" aria-live="polite">You <strong id="score-human">0 / 0</strong> &nbsp;·&nbsp; Model <strong id="score-ai">1 / 2</strong></div>
+          </div>
+
+          <div class="film-head">
+            <div>
+              <div class="noir-film-meta" id="film-year"></div>
+              <div class="noir-film-title" id="film-title"></div>
+            </div>
+            <p class="muted-note" id="film-future"></p>
+          </div>
+
+          <div class="journey" id="journey" aria-hidden="true">
+            <div class="j-track"><span class="j-zone j-home"></span><span class="j-zone j-pool"></span><span class="j-zone j-lost"></span></div>
+            <div class="j-names"><span style="left:0">Homepage, #1–10</span><span style="left:14%">Candidate pool, #11–100</span><span style="left:74%">Lost, #101 and beyond</span></div>
+            <span class="j-trail" id="j-trail"></span>
+            <i class="jg" data-ghost="0" title="Before noise"></i><i class="jg" data-ghost="1" title="After noise"></i><i class="jg" data-ghost="2" title="After plot recall"></i>
+            <div class="jm" id="jm"><span class="jm-label"><b id="jm-rank">#64</b><span id="jm-caption">before noise</span></span><span class="jm-stem"></span><span class="jm-dot"></span></div>
+          </div>
+
+          <div class="duel-grid">
+            <div class="story">
+              <div class="stage-tabs" role="group" aria-label="Steps">
+                <button type="button" data-stage="0" aria-pressed="true">1. Clean pool</button>
+                <button type="button" data-stage="1" aria-pressed="false">2. Privacy noise</button>
+                <button type="button" data-stage="2" aria-pressed="false">3. Plot recall</button>
+                <button type="button" data-stage="3" aria-pressed="false">4. Seat #10</button>
+              </div>
+
+              <div id="film-scene">
+                <p class="story-note" id="stage-note"></p>
+                <p class="muted-note" id="position-detail"></p>
+                <div class="rank-readout" id="position-box" hidden>
+                  <div id="position-label"></div><div id="position-number"></div><div id="position-state"></div>
+                </div>
+              </div>
+
+              <div id="seat-scene" hidden>
+                <div class="duel-top">
+                  <span class="noir-film-meta">Your call: keep #10 or swap?</span>
+                  <div class="seg-row">
+                    <button type="button" id="guess-keep" class="choice">Keep #10</button>
+                    <button type="button" id="guess-swap" class="choice">Swap #10</button>
+                    <button type="button" id="toggle-blind" class="quiet-link">Reveal</button>
+                  </div>
+                </div>
+                <div class="duel-pair">
+                  <div class="poster-card" id="incumbent-card">
+                    <div class="poster-head"><span>Current #10</span><span class="poster-badge" id="incumbent-badge"></span></div>
+                    <div class="poster-title" id="incumbent-title"></div>
+                    <div class="muted-note" id="incumbent-score"></div>
+                    <div class="score-meter"><span id="incumbent-bar" style="width:0%"></span></div>
+                    <p class="poster-snippet" id="incumbent-snippet"></p>
+                    <div id="incumbent-rating"></div>
+                  </div>
+                  <div class="poster-card" id="challenger-card">
+                    <div class="poster-head"><span id="challenger-origin"></span><span class="poster-badge" id="challenger-badge"></span></div>
+                    <div class="poster-title" id="challenger-title"></div>
+                    <div class="muted-note" id="challenger-score"></div>
+                    <div class="score-meter"><span id="challenger-bar" style="width:0%"></span></div>
+                    <p class="poster-snippet" id="challenger-snippet"></p>
+                    <div id="challenger-rating"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="story-actions">
+                <button type="button" id="next" class="btn-accent next-step">Add privacy noise</button>
+                <button type="button" id="reset-replay" class="quiet-link">Reset</button>
+              </div>
+              <details class="fold" id="plot-details">
+                <summary>This viewer’s history and the two plots</summary>
+                <div class="fold-inner">
+                  <p class="muted-note" id="history-title"></p>
+                  <ul class="clean-list" id="history"></ul>
+                  <div id="plot-evidence"></div>
+                </div>
+              </details>
+
+
+            </div>
+
+            <aside class="bill-panel">
+              <div class="bill-head">
+                <span class="noir-film-meta">This viewer's homepage</span>
+                <button type="button" id="toggle-full10" class="toggle small" aria-pressed="false">Compare full-home strategy</button>
+              </div>
+              <div class="taste-bar" id="taste-strip"></div>
+              <ol class="seats" id="home"></ol>
+              <div class="seat-verdict">
+                <div class="verdict-box" id="guess-feedback" hidden></div>
+                <div class="decision-strip">
+                  <div class="decision" id="decision"></div>
+                  <div class="decision-detail" id="decision-detail"></div>
+                </div>
+              </div>
+              <div id="full10-warning" class="verdict-box cost-note" hidden>
+                Archived aggregate comparison; this viewer’s ten-film list stays unchanged. The whole-home strategy also removes q95 eligibility, so it does not isolate the effect of unlocking seats.
+              </div>
+              <p class="muted-note" id="audit"></p>
+
+            </aside>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           02B · DEDICATED FULL-VIEWPORT BREAKTHROUGH & GIANT EQ. (3A/3B)
+      =============================================================== -->
+      <section class="graph-band" id="breakthrough">
+        <div class="band-inner">
+          <div class="breakthrough-stack">
+            <header class="sec-header">
+              <span class="sec-num"><b>02B</b><span>Diagnosis and redesign</span></span>
+              <div>
+                <h2 class="sec-title">From a failed target to two hypotheses</h2>
+                <p class="sec-deck">We explored multi-interest history matching and prior fusion on calibration users only. v4 improves quality point estimates, but its intervals include zero and its recovery falls below the joint target.</p>
+              </div>
+            </header>
+            <div class="eq-centerpiece">
+              <div>
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+                  <span class="noir-film-meta">Equation 3a. Multi-interest top-2 affinity (v3)</span>
+                  <span style="font-size:16px;font-style:italic;color:var(--muted)">Tests an alternative to averaging five interests</span>
+                </div>
+                <div class="eq-math">
+                  <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                    <mrow>
+                      <msub><mi>s</mi><mi mathvariant="normal">top2</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>i</mi><mo stretchy="false">)</mo>
+                      <mo>=</mo>
+                      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+                      <munder>
+                        <mo>&#x2211;</mo>
+                        <mrow><mi>j</mi><mo>&#x2208;</mo><mi mathvariant="normal">Top2</mi><mo stretchy="false">(</mo><msub><mi>H</mi><mi>u</mi></msub><mo stretchy="false">)</mo></mrow>
+                      </munder>
+                      <mi mathvariant="normal">cos</mi><mo stretchy="false">(</mo><msub><mi mathvariant="bold">e</mi><mi>i</mi></msub><mo>,</mo><msub><mi mathvariant="bold">e</mi><mi>j</mi></msub><mo stretchy="false">)</mo>
+                    </mrow>
+                  </math>
+                </div>
+                <div class="eq-symbols">
+                  <span><strong><i>H</i><sub>u</sub></strong> = the films viewer <i>u</i> rated highly</span>
+                  <span><strong>Top2(<i>H</i><sub>u</sub>)</strong> = the two of them closest to film <i>i</i></span>
+                  <span><strong><i>e</i><sub>i</sub></strong> = the plot embedding of film <i>i</i></span>
+                </div>
+              </div>
+              <div style="padding-top:18px;border-top:1px solid var(--noir-line)">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+                  <span class="noir-film-meta">Equation 3b. Prior-aware hybrid slot-10 score (v4)</span>
+                  <span style="font-size:16px;font-style:italic;color:var(--muted)">Quality point estimates improve; uncertainty remains</span>
+                </div>
+                <div class="eq-math">
+                  <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                    <mrow>
+                      <msub><mi>S</mi><mi mathvariant="normal">hybrid</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>i</mi><mo stretchy="false">)</mo>
+                      <mo>=</mo>
+                      <mi>&#x03B1;</mi><msub><mi>z</mi><mi mathvariant="normal">base</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>i</mi><mo stretchy="false">)</mo>
+                      <mo>+</mo>
+                      <mo stretchy="false">(</mo><mn>1</mn><mo>&#x2212;</mo><mi>&#x03B1;</mi><mo stretchy="false">)</mo><msub><mi>z</mi><mi mathvariant="normal">top2</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>i</mi><mo stretchy="false">)</mo>
+                    </mrow>
+                  </math>
+                </div>
+                <div class="eq-symbols">
+                  <span><strong><i>z</i><sub>base</sub></strong> = candidate percentile of noisy heat + genre score</span>
+                  <span><strong><i>z</i><sub>top2</sub></strong> = joint TF-IDF and top-2 Qwen percentile score</span>
+                  <span><strong>α = 0.3</strong> = preregistered primary prior weight; also test 0.5 and 0.7</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           03 · INTERACTIVE PARETO FRONTIER EXPLORER (ENLARGED SVG)
+      =============================================================== -->
+      <section class="graph-band" id="results">
+        <div class="band-inner">
+          <header class="sec-header">
+            <span class="sec-num"><b>03</b><span>Calibration</span></span>
+            <div>
+              <h2 class="sec-title">Recovery–Utility <em>Trade-offs</em></h2>
+              <p class="sec-deck">117 calibration users × 100 shared noise releases. All three predeclared α values are shown. Held-out v1 is reported separately below; v3/v4 have no independent confirmation.</p>
+            </div>
+          </header>
+
+          <div class="split-68">
+            <div class="instrument">
+              <div class="instrument-head">
+                <div class="seg-row" role="group" aria-label="Pareto privacy budget">
+                  <button type="button" class="par-eps" data-par-eps="0.5" aria-pressed="true">ε = 0.5</button>
+                  <button type="button" class="par-eps" data-par-eps="1" aria-pressed="false">ε = 1.0</button>
+                  <button type="button" class="par-eps" data-par-eps="2" aria-pressed="false">ε = 2.0</button>
+                </div>
+                <button type="button" id="par-show-full10" class="toggle" aria-pressed="false">Show full top-10 reranking</button>
+              </div>
+              <div class="svg-plate">
+                <div class="fig-banner">
+                  <span class="fig-banner-title">Films recovered against ranking quality</span>
+                  <span class="fig-banner-tag">Up and to the right is better</span>
+                </div>
+                <svg id="pareto-svg" viewBox="0 0 960 490" role="img" aria-label="Calibration recovery and quality trade-offs with 95 percent intervals"></svg>
+              </div>
+            </div>
+
+            <div style="display:grid;gap:18px;min-width:0">
+              <div class="inspector-plate" id="par-inspector">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <span class="insp-eps" id="insp-tag">ε = 0.5</span>
+                  <span class="stat-idx" id="insp-badge" style="color:var(--pine)">Calibration exploration</span>
+                </div>
+                <h3 id="insp-title" style="font-family:var(--display);font-size:32px;font-weight:400;margin-top:8px;line-height:1.08"></h3>
+                <p id="insp-note" style="font-size:14.5px;color:var(--ink-2);margin-top:10px;line-height:1.52"></p>
+                <div class="insp-grid">
+                  <div class="insp-cell"><span>Recovered / 100 [95% CI]</span><strong id="insp-rec"></strong></div>
+                  <div class="insp-cell"><span>ΔnDCG@10 [95% CI]</span><strong id="insp-ndcg"></strong></div>
+                  <div class="insp-cell"><span>Net Hits / 100 [95% CI]</span><strong id="insp-hits"></strong></div>
+                  <div class="insp-cell"><span>Swap Rate</span><strong id="insp-swaps"></strong></div>
+                </div>
+              </div>
+              <div class="mono-callout">
+                <strong id="result-context"></strong><br/>
+                <span id="criteria"></span>
+              </div>
+            </div>
+          </div>
+
+          <details class="fold">
+            <summary>Historical first calibration run (20 releases), synced to the Duel controls</summary>
+            <div class="fold-inner">
+              <div class="kpi-3" style="margin-top:0">
+                <div><span class="stat-idx">Recovered / 100</span><strong class="kpi-3-val is-pine" id="recovered"></strong><span class="muted-note" id="recovered-ci"></span></div>
+                <div><span class="stat-idx">ΔnDCG@10</span><strong class="kpi-3-val is-accent" id="ndcg"></strong><span class="muted-note" id="ndcg-ci"></span></div>
+                <div><span class="stat-idx">Swap Rate</span><strong class="kpi-3-val" id="swaps"></strong><span class="muted-note" id="hits"></span></div>
+              </div>
+              <figure class="figure">
+                <img id="tradeoff" alt="Calibration trade-off curve synced to active privacy budget epsilon" />
+                
+              </figure>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Recall</th><th>Ranker</th><th>Rec / 100</th><th>ΔnDCG@10</th><th>95% Paired CI</th><th>Net Hits</th></tr></thead>
+                  <tbody id="comparison"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 04 · HELD-OUT CONFIRMATION (FULL-WIDTH NEURIPS FIGURE) -->
+      <!-- CONFIRMATION -->
+
+      <!-- 05 · FULL CALIBRATION EVOLUTION (FULL-WIDTH NEURIPS FIGURE) -->
+      <!-- EXPLORATION -->
+
+      <!-- 06 · MECHANISM FIGURES (LARGE 2-COLUMN SPREAD) -->
+      <!-- EVIDENCE -->
+
+      <!-- ===============================================================
+           07 · SUMMARY & REFERENCES
+      =============================================================== -->
+      <section class="graph-band" id="method">
+        <div class="band-inner">
+          <header class="sec-header">
+            <span class="sec-num"><b>07</b><span>Summary</span></span>
+            <div>
+              <h2 class="sec-title">Contributions &amp; <em>References</em></h2>
+            </div>
+          </header>
+
+          <div class="pillars-3">
+            <div class="pillar">
+              <span class="pillar-k">Diagnose</span>
+              <h3>Homepage Blocking</h3>
+              <p>Qwen recalls 42.5/100 DP-dropped films back into Top-100 at Δε = 0, yet the original ranker admits 0.00 to Top-10.</p>
+            </div>
+            <div class="pillar">
+              <span class="pillar-k">Verify</span>
+              <h3>Held-Out Audit</h3>
+              <p>Frozen v1 recovers 1.32/100 on 121 held-out users at ε=0.5, but fails the joint target. Its paired recovery advantage over TF-IDF is inconclusive.</p>
+            </div>
+            <div class="pillar">
+              <span class="pillar-k">Explore</span>
+              <h3>Top-2 &amp; Hybrid Slot-10</h3>
+              <p>Top-2 reduces observed hit loss on calibration. Hybrid scoring shifts the recovery–quality balance, but neither significant quality gains nor joint-target success is established.</p>
+            </div>
+          </div>
+
+          <div style="margin-top:36px;padding-top:26px;border-top:1px solid var(--noir-line)">
+            <h3 class="refs-head">References</h3>
+            <ol class="ref-list">
+              <li><strong>Dwork (ICALP 2006)</strong> — <em>Differential Privacy</em>.</li>
+              <li><strong>McSherry &amp; Mironov (KDD 2009)</strong> — <em>Differentially Private Recommender Systems</em>.</li>
+              <li><strong>Dwork &amp; Roth (2014)</strong> — <em>The Algorithmic Foundations of Differential Privacy</em>.</li>
+              <li><strong>Bagdasaryan, Poursaeed &amp; Shmatikov (NeurIPS 2019)</strong> — <em>Differential Privacy Has Disparate Impact on Model Accuracy</em>.</li>
+              <li><strong>Müllner, Lex, Schedl &amp; Kowald (ECIR 2024)</strong> — <em>The Impact of Differential Privacy on Recommendation Accuracy and Popularity Bias</em>.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="figure-dialog" aria-labelledby="figure-dialog-title">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <h3 id="figure-dialog-title" style="font-family:var(--mono);font-size:13px;color:var(--ink)">Figure Preview</h3>
+        <button type="button" id="close-figure" class="quiet-link">Close</button>
+      </div>
+      <img id="zoom-image" alt="" />
+    </dialog>
+
+    <script id="showcase-data" type="application/json">
+      <!-- DATA -->
+    </script>
+    <script>
+      (() => {
+        const payload = document.getElementById("showcase-data").textContent.trim();
+        if (payload.startsWith("<")) return;
+        const data = JSON.parse(payload);
+        const byId = (id) => document.getElementById(id);
+        const text = (id, value) => { const n = byId(id); if (n) n.textContent = value; };
+        const labels = { hot: "Popularity", tfidf: "TF-IDF", qwen: "Qwen" };
+        const state = {
+          caseIndex: 0, stage: 0, epsilon: 0.5, arm: "qwen", ranker: "single_seat", margin: 0.2,
+          blindMode: true, revealed: false, userGuess: null, full10Preview: false, humanScores: {},
+        };
+        const fixed = (n, d = 2) => n.toFixed(d);
+        const signed = (n, d = 4) => (n > 0 ? "+" : "") + n.toFixed(d);
+        const pct = (n) => fixed(n * 100, 1) + "%";
+        const ci = (r, d = 4) => "[" + r.map((n) => signed(n, d)).join(", ") + "]";
+        const el = (tag, val, cls) => { const n = document.createElement(tag); n.textContent = val; if (cls) n.className = cls; return n; };
+        const enTitle = (item) => {
+          const raw = (item && (item.original_title || item.title)) || "";
+          const stripped = raw.replace(/\s*\(\d{4}\)\s*$/, "");
+          return stripped.replace(/^(.*?),\s*(The|A|An)(\s*\(.*\))?$/, (m, rest, art, alt) => art + " " + rest + (alt || ""));
+        };
+
+        /* Ordered Full-Page Sections for ArrowDown / ArrowUp Keyboard Navigation */
+        const pageSections = [...document.querySelectorAll("main > section[id]")];
+        let activeSectionIdx = 0;
+        const navLinks = [...document.querySelectorAll(".mast-nav a")];
+        const bands = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+        const navObs = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+              const idx = pageSections.indexOf(e.target);
+              if (idx >= 0) activeSectionIdx = idx;
+            }
+          }
+        }, { threshold: 0.25 });
+        bands.forEach((b) => navObs.observe(b));
+
+        /* Presenter paging: ↓ walks through a tall chapter one screen at a time before moving on */
+        const masthead = document.querySelector(".masthead");
+        const headH = () => (masthead ? masthead.offsetHeight : 0);
+        let lastTarget = null, lastTargetAt = 0;
+        function scrollToY(y) {
+          const maxY = document.documentElement.scrollHeight - window.innerHeight;
+          lastTarget = Math.max(0, Math.min(maxY, Math.round(y)));
+          lastTargetAt = performance.now();
+          window.scrollTo({ top: lastTarget, behavior: "smooth" });
+        }
+        function currentY() {
+          return lastTarget !== null && performance.now() - lastTargetAt < 650 ? lastTarget : window.scrollY;
+        }
+        function sectionAt(y) {
+          let idx = 0;
+          for (let i = 0; i < pageSections.length; i++) if (pageSections[i].offsetTop - headH() <= y + 6) idx = i;
+          return idx;
+        }
+        function chapterName(sec) {
+          const link = navLinks.find((a) => a.getAttribute("href") === "#" + sec.id);
+          if (link) return link.textContent.trim();
+          const num = sec.querySelector(".sec-num");
+          return num ? num.textContent.trim() : "Cover";
+        }
+        let toastTimer = null;
+        function toast(msg) {
+          const t = byId("chapter-toast");
+          if (!t) return;
+          t.textContent = msg;
+          t.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => t.classList.remove("show"), 1300);
+        }
+        /* Layout above a target can still shift while scrolling (images decoding); re-aim once it settles */
+        let settleTimer = null;
+        function goSection(idx) {
+          const i = Math.max(0, Math.min(pageSections.length - 1, idx));
+          activeSectionIdx = i;
+          const sec = pageSections[i];
+          scrollToY(sec.offsetTop - headH());
+          toast(chapterName(sec));
+          clearTimeout(settleTimer);
+          let tries = 0;
+          const settle = () => {
+            const want = Math.min(sec.offsetTop - headH(), document.documentElement.scrollHeight - window.innerHeight);
+            if (Math.abs(window.scrollY - want) > 4 && tries++ < 6) {
+              if (Math.abs(lastTarget - want) > 4) scrollToY(want);
+              settleTimer = setTimeout(settle, 450);
+            }
+          };
+          settleTimer = setTimeout(settle, 700);
+        }
+        function smartPage(dir) {
+          const y = currentY();
+          const view = window.innerHeight - headH();
+          const step = view * 0.86;
+          const i = sectionAt(y);
+          const sec = pageSections[i];
+          const top = sec.offsetTop - headH();
+          const bottom = sec.offsetTop + sec.offsetHeight;
+          if (dir > 0) {
+            const hidden = bottom - (y + window.innerHeight);
+            if (hidden > 32) scrollToY(y + Math.min(step, hidden));
+            else if (i < pageSections.length - 1) goSection(i + 1);
+          } else {
+            if (y - top > 32) scrollToY(Math.max(top, y - step));
+            else if (i > 0) goSection(i - 1);
+          }
+        }
+
+        const keyGuide = byId("key-guide");
+        function toggleKeys(force) {
+          const show = force === undefined ? keyGuide.hidden : force;
+          keyGuide.hidden = !show;
+          byId("btn-keys").setAttribute("aria-expanded", String(show));
+        }
+        byId("btn-keys").addEventListener("click", () => toggleKeys());
+
+        const progress = byId("read-progress");
+        let progressQueued = false;
+        window.addEventListener("scroll", () => {
+          if (progressQueued) return;
+          progressQueued = true;
+          requestAnimationFrame(() => {
+            progressQueued = false;
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            if (progress) progress.style.transform = "scaleX(" + (max > 0 ? window.scrollY / max : 0).toFixed(4) + ")";
+          });
+        }, { passive: true });
+
+        byId("start-tour").addEventListener("click", () => goSection(pageSections.indexOf(byId("dp-lab"))));
+        byId("btn-fs").addEventListener("click", () => {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+        });
+        document.addEventListener("fullscreenchange", () => text("btn-fs", document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen"));
+
+        /* ==============================================================
+           LAB 01: ENLARGED NEURIPS-STYLE LAPLACE SIMULATOR
+        ============================================================== */
+        const FUNNEL_100 = data.presentation.funnel;
+        const SIM_FILMS = [
+          { title: "American Beauty (1999)", cleanRank: 1, semantic: 0.52 },
+          { title: "The Godfather (1972)", cleanRank: 9, semantic: 0.58 },
+          { title: "Close Encounters (1977)", cleanRank: 64, semantic: 0.91 },
+          { title: "Blade Runner (1982)", cleanRank: 78, semantic: 0.87 },
+          { title: "The Big Chill (1983)", cleanRank: 84, semantic: 0.83 },
+          { title: "Amadeus (1984)", cleanRank: 92, semantic: 0.79 },
+        ];
+        const simState = { eps: 0.5, recall: false, seed: 1627 };
+        const nextRand = (s) => { const x = Math.sin(s * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+        const sampleLaplace = (u, b) => { const p = Math.max(0.001, Math.min(0.999, u)) - 0.5; return -b * Math.sign(p) * Math.log(1 - 2 * Math.abs(p)); };
+
+        function renderLaplaceLab() {
+          document.querySelectorAll(".sim-eps").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.simEps) === simState.eps)));
+          byId("sim-recall").setAttribute("aria-pressed", String(simState.recall));
+          const stats = FUNNEL_100[String(simState.eps)];
+          text("sim-stat-lost", stats.lost.toFixed(1));
+          text("sim-stat-rec", stats.rec.toFixed(1));
+          text("sim-stat-top10", stats.top10.toFixed(2));
+
+          tweenLaplace(1 / simState.eps);
+          const b = 1 / simState.eps;
+          updateSimRows(b);
+        }
+
+        let drawnB = null, tweenId = 0;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function tweenLaplace(target) {
+          const from = drawnB === null || reduceMotion ? target : drawnB;
+          const id = ++tweenId, t0 = performance.now();
+          const step = (now) => {
+            if (id !== tweenId) return;
+            const k = Math.min(1, (now - t0) / 650), e = 1 - Math.pow(1 - k, 3);
+            drawLaplace(from + (target - from) * e);
+            if (k < 1) requestAnimationFrame(step);
+          };
+          if (from === target) drawLaplace(target); else requestAnimationFrame(step);
+        }
+        function drawLaplace(b) {
+          drawnB = b;
+          const svg = byId("laplace-svg");
+          const W = 880, H = 290, padL = 62, padR = 26, padT = 34, padB = 48;
+          const xMin = -6, xMax = 6, yMax = 1.06;
+          const sx = (x) => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+          const sy = (y) => H - padB - (y / yMax) * (H - padT - padB);
+
+          let area = `M ${sx(xMin).toFixed(1)} ${sy(0).toFixed(1)}`, line = "", ref = "";
+          for (let i = 0; i <= 180; i++) {
+            const x = xMin + (i / 180) * (xMax - xMin);
+            const y = (1 / (2 * b)) * Math.exp(-Math.abs(x) / b);
+            const yr = Math.exp(-Math.abs(x) * 2);
+            const px = sx(x).toFixed(1), py = sy(y).toFixed(1);
+            area += ` L ${px} ${py}`;
+            line += (i === 0 ? `M ${px} ${py}` : ` L ${px} ${py}`);
+            ref += (i === 0 ? "M " : " L ") + px + " " + sy(yr).toFixed(1);
+          }
+          area += ` L ${sx(xMax).toFixed(1)} ${sy(0).toFixed(1)} Z`;
+          const stroke = simState.eps === 0.5 ? "#c1121f" : "#0b4f8a";
+          const fill = simState.eps === 0.5 ? "rgba(193,18,31,0.12)" : "rgba(11,79,138,0.12)";
+
+          svg.innerHTML = `
+            ${[0.25, 0.5, 0.75, 1.0].map((v) => `
+              <line x1="${padL}" y1="${sy(v)}" x2="${W - padR}" y2="${sy(v)}" stroke="rgba(17,17,17,0.08)" stroke-width="1"/>
+              <text x="${padL - 10}" y="${sy(v) + 5}" text-anchor="end" font-family="monospace" font-size="14" fill="#3a3a3a">${v.toFixed(2)}</text>
+            `).join("")}
+            <line x1="${padL}" y1="${sy(0)}" x2="${W - padR}" y2="${sy(0)}" stroke="#111111" stroke-width="1.8"/>
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${sy(0)}" stroke="#111111" stroke-width="1.8"/>
+            <line x1="${sx(0)}" y1="${padT}" x2="${sx(0)}" y2="${sy(0)}" stroke="rgba(17,17,17,0.22)" stroke-dasharray="4 4" stroke-width="1.2"/>
+            <path d="${ref}" fill="none" stroke="#8a8880" stroke-width="1.8" stroke-dasharray="5 4"/>
+            <path d="${area}" fill="${fill}"/>
+            <path d="${line}" fill="none" stroke="${stroke}" stroke-width="3.2"/>
+            <text x="${W - padR}" y="${padT + 10}" text-anchor="end" font-family="monospace" font-size="13.5" fill="#6a6a66">dashed line: ε = 2</text>
+            ${[-6, -4, -2, 0, 2, 4, 6].map((v) => `<text x="${sx(v)}" y="${H - 22}" text-anchor="middle" font-family="monospace" font-size="14" fill="#3a3a3a">${v > 0 ? "+" + v : v}</text>`).join("")}
+            <text x="${(padL + W - padR) / 2}" y="${H - 3}" text-anchor="middle" font-family="sans-serif" font-size="14.5" font-weight="700" fill="#111111">Noise added to a film’s popularity count</text>
+          `;
+
+        }
+
+        function updateSimRows(b) {
+          const list = byId("sim-film-list");
+          if (!list.children.length) {
+            list.replaceChildren(...SIM_FILMS.map((film) => {
+              const row = el("div", "", "sim-row");
+              const track = el("div", "", "sim-track");
+              track.append(el("span", "", "sim-dot"));
+              row.append(el("span", film.title, "sim-name"), track, el("span", "", "sim-tag"));
+              return row;
+            }));
+          }
+          SIM_FILMS.forEach((film, idx) => {
+            const noise = sampleLaplace(nextRand(simState.seed + idx * 17.3 + simState.eps * 31), b);
+            let rank = Math.round(film.cleanRank + Math.abs(noise) * (idx >= 2 ? 26 : 3.5) + (noise > 0 ? 12 : -4) * (b / 2));
+            rank = Math.max(1, Math.min(149, rank));
+            let status = rank <= 10 ? "Top-10" : rank <= 100 ? "#" + rank : "Lost #" + rank;
+            let cls = "sim-row";
+            if (rank > 100) {
+              if (simState.recall && film.semantic >= 0.78) {
+                rank = 18 + Math.round((1 - film.semantic) * 90);
+                status = "Pool #" + rank;
+                cls += " is-recalled";
+              } else cls += " is-lost";
+            }
+            const row = list.children[idx];
+            row.className = cls;
+            row.querySelector(".sim-dot").style.left = ((Math.min(150, rank) / 150) * 100).toFixed(1) + "%";
+            row.querySelector(".sim-tag").textContent = status;
+          });
+        }
+
+        document.querySelectorAll(".sim-eps").forEach((b) => b.addEventListener("click", () => { simState.eps = Number(b.dataset.simEps); renderLaplaceLab(); }));
+        byId("sim-reroll").addEventListener("click", () => { simState.seed += 19; renderLaplaceLab(); });
+        byId("sim-recall").addEventListener("click", () => { simState.recall = !simState.recall; renderLaplaceLab(); });
+        renderLaplaceLab();
+
+        /* ==============================================================
+           LAB 02: SCREENING ROOM & CALIBRATION SYNC
+        ============================================================== */
+        function options(id, entries) {
+          byId(id).replaceChildren(...entries.map(([v, l]) => { const o = el("option", l); o.value = v; return o; }));
+        }
+        function currentData() {
+          const story = data.cases[state.caseIndex];
+          const noisy = story.by_epsilon.find((row) => row.epsilon === state.epsilon);
+          const record = state.stage === 0 ? story.reference : noisy;
+          const arm = state.stage < 2 ? "hot" : state.arm;
+          return { story, noisy, record, arm, detail: record.arms[arm] };
+        }
+        function updateRankPin(rankValue) {
+          const pin = byId("rank-pin");
+          if (!pin) return;
+          const numeric = typeof rankValue === "number" ? rankValue : 148;
+          const clamped = Math.max(1, Math.min(150, numeric));
+          pin.style.left = ((clamped / 150) * 100).toFixed(1) + "%";
+          pin.classList.toggle("in-home", numeric <= 10);
+          pin.classList.toggle("out-pool", numeric > 100 || rankValue === null);
+        }
+        function renderSeatRating(targetId, film, showTruth) {
+          const box = byId(targetId);
+          box.replaceChildren();
+          if (!showTruth) {
+            const pill = el("span", "Rating hidden · vote or click", "rating-pill");
+            pill.style.cursor = "pointer";
+            pill.addEventListener("click", () => { state.revealed = true; renderStory(); });
+            box.append(pill);
+            return;
+          }
+          box.append(el(
+            "span",
+            film.future_stars ? "★".repeat(film.future_stars) + " " + film.future_stars + "/5 (" + film.future_date + ")" : "Unobserved (no rating)",
+            "rating-pill " + (film.future_stars ? "hit" : "miss"),
+          ));
+        }
+        function updateScoreboard() {
+          const keys = Object.keys(state.humanScores);
+          const wins = keys.filter((k) => state.humanScores[k]).length;
+          text("score-human", wins + " / " + keys.length);
+        }
+
+        const rankX = (r) => {
+          const v = r === null || r === undefined ? 190 : Math.max(1, Math.min(200, r));
+          if (v <= 10) return ((v - 1) / 9) * 12;
+          if (v <= 100) return 12 + ((v - 10) / 90) * 62;
+          return 74 + ((v - 100) / 100) * 26;
+        };
+        function updateJourney(rank, visited, caption) {
+          const x = rankX(rank);
+          const jm = byId("jm");
+          jm.style.left = x + "%";
+          jm.classList.toggle("in-home", rank !== null && rank <= 10);
+          jm.classList.toggle("in-lost", rank === null || rank > 100);
+          jm.classList.toggle("edge-left", x < 8);
+          jm.classList.toggle("edge-right", x > 88);
+          text("jm-rank", rank === null ? "lost" : rank > 200 ? "#" + rank : "#" + rank);
+          text("jm-caption", caption);
+          document.querySelectorAll(".jg").forEach((g) => {
+            const i = Number(g.dataset.ghost);
+            const on = i < visited.length;
+            g.classList.toggle("on", on);
+            if (on) g.style.left = rankX(visited[i]) + "%";
+          });
+          const trail = byId("j-trail");
+          if (visited.length) {
+            const from = rankX(visited[visited.length - 1]);
+            trail.style.left = Math.min(from, x) + "%";
+            trail.style.width = Math.abs(x - from) + "%";
+            trail.classList.add("on");
+          } else trail.classList.remove("on");
+        }
+
+        function renderStory() {
+          const { story, noisy, detail } = currentData();
+          const film = story.focus;
+          document.querySelectorAll("[data-case-card]").forEach((c) => c.setAttribute("aria-pressed", String(Number(c.dataset.caseCard) === state.caseIndex)));
+          document.querySelectorAll("[data-stage]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.stage) === state.stage)));
+
+          const tasteWrap = byId("taste-strip");
+          tasteWrap.replaceChildren(
+            el("span", "This viewer loved", ""),
+            ...story.history.slice(0, 5).map((h) => el("span", enTitle(h) + " " + "★".repeat(h.stars), "taste-tag")),
+          );
+
+          text("film-year", film.year + " · " + film.genres.join(" / "));
+          text("film-title", enTitle(film));
+          const showTruth = !state.blindMode || state.revealed;
+          text("film-future", !showTruth ? "Their later rating stays hidden until seat #10." : (film.future_stars ? "They later rated it " + film.future_stars + "★ on " + film.future_date + "." : "Their later rating was never observed."));
+
+          const info = detail.films[0];
+          const cleanHeat = story.reference.arms.hot.films[0].heat;
+          const noisyHeat = noisy.arms.hot.films[0].heat;
+          const title = "“" + enTitle(film) + "”";
+          const recallRank = info.rank;
+          const scenes = [
+            [cleanHeat, cleanHeat <= 100
+              ? ["Before any noise, " + title + " ranks ", "#" + cleanHeat, " by popularity: inside the 100-film candidate pool."]
+              : ["Before any noise, " + title + " ranks ", "#" + cleanHeat, " by popularity: far outside the 100-film candidate pool."]],
+            [noisyHeat, noisyHeat > 100
+              ? ["Laplace noise at ε = " + state.epsilon + " moves it to ", "#" + noisyHeat, ". It drops out of the pool, so no ranker will ever see it."]
+              : ["Laplace noise at ε = " + state.epsilon + " moves it to ", "#" + noisyHeat, ". It stays in the pool."]],
+            [recallRank, recallRank === null
+              ? [labels[state.arm] + " recall does not bring it back. It ", "stays lost", "."]
+              : recallRank <= 10
+                ? [labels[state.arm] + " recall brings it back at ", "#" + recallRank, ", already on the homepage."]
+                : [labels[state.arm] + " recall brings it back into the pool at ", "#" + recallRank, ". The original ranker still leaves it outside the top 10."]],
+          ];
+          if (state.stage < 3) {
+            const [raw, parts] = scenes[state.stage];
+            const note = byId("stage-note");
+            note.replaceChildren(el("span", parts[0]), el("b", parts[1]), el("span", parts[2]));
+            note.classList.toggle("lost", raw === null || raw > 100);
+            byId("position-box").classList.toggle("lost-state", raw === null || raw > 100);
+            text("position-detail", state.stage === 2 ? "Of this viewer’s future favourites, " + detail.hits100 + " are in the pool and " + detail.hits10 + " on the homepage." : "");
+          }
+          if (state.lastStage !== state.stage || state.lastCase !== state.caseIndex) {
+            for (const id of ["stage-note", "position-detail", "seat-scene"]) { const n = byId(id); n.classList.remove("fade-in"); void n.offsetWidth; n.classList.add("fade-in"); }
+          }
+
+          byId("film-scene").hidden = state.stage === 3;
+          byId("replay").classList.toggle("at-seat", state.stage === 3);
+          byId("seat-scene").hidden = state.stage !== 3;
+          const swap = state.ranker === "single_seat" && detail.qualifies && detail.score_gain > state.margin;
+          text("toggle-blind", showTruth ? "Hide" : "Reveal");
+
+          text("incumbent-title", enTitle(detail.incumbent) + " (" + detail.incumbent.year + ")");
+          text("challenger-title", enTitle(detail.challenger) + " (" + detail.challenger.year + ")");
+          text("incumbent-badge", showTruth ? (swap ? "Displaced" : "Kept #10") : "#10");
+          text("challenger-badge", showTruth ? (swap ? "Promoted" : "Held") : "Challenger");
+          text("incumbent-score", "Plot match " + fixed(detail.incumbent_score, 3) + " · " + detail.incumbent.genres.join("/"));
+          text("challenger-score", "Plot match " + fixed(detail.challenger_score, 3) + " · " + detail.challenger.genres.join("/"));
+          byId("incumbent-bar").style.width = Math.round(detail.incumbent_score * 100) + "%";
+          byId("challenger-bar").style.width = Math.round(detail.challenger_score * 100) + "%";
+          text("incumbent-snippet", (detail.incumbent.plot || "No plot summary; matched on title and genres.").replace(/\[\[|\]\]/g, ""));
+          text("challenger-snippet", (detail.challenger.plot || "No plot summary; matched on title and genres.").replace(/\[\[|\]\]/g, ""));
+          text("challenger-origin", "Challenger · Rank #" + detail.challenger_rank);
+
+          renderSeatRating("incumbent-rating", detail.incumbent, showTruth);
+          renderSeatRating("challenger-rating", detail.challenger, showTruth);
+          /* The audience's choice drives the homepage; the viewer's later ratings settle it */
+          const choice = state.stage === 3 ? state.userGuess : null;
+          const side = choice || (state.stage === 3 && showTruth ? (swap ? "swap" : "keep") : null);
+          const inc = detail.incumbent, chal = detail.challenger;
+          const incHit = (inc.future_stars || 0) >= 4, chalHit = (chal.future_stars || 0) >= 4;
+          byId("guess-keep").setAttribute("aria-pressed", String(choice === "keep"));
+          byId("guess-swap").setAttribute("aria-pressed", String(choice === "swap"));
+          byId("incumbent-card").classList.toggle("chosen", side === "keep");
+          byId("incumbent-card").classList.toggle("set-aside", side === "swap");
+          byId("challenger-card").classList.toggle("chosen", side === "swap");
+          byId("challenger-card").classList.toggle("set-aside", side === "keep");
+          byId("incumbent-card").classList.remove("winner");
+          byId("challenger-card").classList.remove("winner");
+          text("incumbent-badge", side === "keep" ? "Stays in seat #10" : side === "swap" ? "Moved off the homepage" : "Current #10");
+          text("challenger-badge", side === "swap" ? "Takes seat #10" : side === "keep" ? "Left at #" + detail.challenger_rank : "Challenger");
+
+          const stars = (film) => film.future_stars + "★";
+          const fb = byId("guess-feedback");
+          if (choice && showTruth) {
+            const score = choice === "swap" ? (chalHit ? 1 : 0) - (incHit ? 1 : 0) : (incHit ? 1 : 0) - (chalHit ? 1 : 0);
+            state.humanScores[story.kind] = score > 0;
+            updateScoreboard();
+            fb.hidden = false;
+            fb.classList.toggle("cost-note", score < 0);
+            const C = "“" + enTitle(chal) + "”", I = "“" + enTitle(inc) + "”";
+            fb.textContent = choice === "swap"
+              ? (chalHit && !incHit ? "A rescue. The viewer later gave " + C + " " + stars(chal) + ", and you brought it up from #" + detail.challenger_rank + "."
+                : incHit && !chalHit ? "A costly swap. " + I + ", now off the homepage, later got " + stars(inc) + " from this viewer."
+                : chalHit && incHit ? "An even trade: both films were later rated 4★ or more."
+                : "No visible change: the viewer never rated either film.")
+              : (chalHit && !incHit ? "A missed rescue. " + C + ", left at #" + detail.challenger_rank + ", later got " + stars(chal) + " from this viewer."
+                : incHit && !chalHit ? "A good call. You kept " + I + ", and the viewer later gave it " + stars(inc) + "."
+                : chalHit && incHit ? "Both films were later rated 4★ or more; keeping costs one of them."
+                : "No visible change: the viewer never rated either film.");
+          } else fb.hidden = true;
+
+          const gap = fixed(detail.score_gain, 3), margin = fixed(state.margin, 2);
+          const model = state.ranker === "original" ? "The original ranker never swaps, so " + "“" + enTitle(inc) + "” keeps seat #10."
+            : !detail.qualifies ? "The model keeps “" + enTitle(inc) + "”: the challenger misses the 95th-percentile gate."
+            : swap ? "The model swaps: the challenger's plot match leads by " + gap + ", above the " + margin + " margin."
+            : "The model keeps “" + enTitle(inc) + "”: a lead of " + gap + " is under the " + margin + " margin.";
+          text("decision", choice ? ((choice === "swap") === swap ? "You and the model agree. " : "The model chose differently. ") + model
+            : showTruth ? model : "Choose Keep or Swap. Your choice fills seat #10; the viewer's later ratings decide who was right.");
+          text("decision-detail", "");
+
+          const home = [...detail.home_films];
+          if (state.stage === 3 && side === "swap") home[9] = detail.challenger;
+          const homeEl = byId("home");
+          byId("full10-warning").hidden = !state.full10Preview;
+          byId("toggle-full10").setAttribute("aria-pressed", String(state.full10Preview));
+          const fullHome = data.presentation.pareto[String(state.epsilon)].find((point) => point.id === "full10");
+          text("full10-warning", "Aggregate v4 comparison · calibration, ε=" + state.epsilon + ": " +
+            signed(fullHome.hits, 2) + " net hits / 100, ΔnDCG " + signed(fullHome.ndcg, 4) +
+            ". This is not this viewer's replay; the displayed ten films do not change. The whole-home strategy also removes q95 eligibility, so the effect of unlocking seats alone is not isolated.");
+          const displayHome = home;
+          homeEl.replaceChildren(...displayHome.map((item, i) => {
+            const li = el("li", "");
+            li.append(el("span", String(i + 1).padStart(2, "0"), "seat-num"), el("span", enTitle(item), "seat-name"));
+            return li;
+          }));
+          const seatTen = enTitle(displayHome[9]);
+          const focusSeated = seatTen === enTitle(film);
+          if (focusSeated) {
+            const last = homeEl.lastElementChild;
+            last.classList.add("seat-in");
+            if (state.lastSeatTen === seatTen) last.style.animation = "none";
+          }
+          if (state.stage === 3 && side === "keep") {
+            const last = homeEl.lastElementChild;
+            last.classList.add("seat-kept");
+            if (state.lastSeatTen === seatTen && state.lastSide === side) last.style.animation = "none";
+          }
+          state.lastSide = side;
+          state.lastSeatTen = seatTen;
+
+          const ranks = [cleanHeat, noisyHeat, noisy.arms[state.arm].films[0].rank];
+          const current = state.stage < 3 ? ranks[state.stage] : (focusSeated ? 10 : ranks[2]);
+          const costly = focusSeated && story.kind !== "recovery";
+          const captions = ["before noise", "after noise, ε = " + state.epsilon, labels[state.arm] + " recall",
+            focusSeated ? (costly ? "on the homepage, displacing a 4★ film" : "on the homepage") : (showTruth ? "kept out of seat #10" : "waiting for seat #10")];
+          updateJourney(current, ranks.slice(0, state.stage), captions[state.stage]);
+          byId("jm").classList.toggle("is-cost", costly);
+          if (focusSeated) homeEl.lastElementChild.classList.toggle("seat-cost", costly);
+          state.lastStage = state.stage;
+          state.lastCase = state.caseIndex;
+
+          text("history-title", "Rated before " + story.anchor.slice(0, 10) + ":");
+          byId("history").replaceChildren(...story.history.map((item) => el("li", enTitle(item) + " " + "★".repeat(item.stars))));
+          byId("plot-evidence").replaceChildren(...[detail.challenger, detail.incumbent].flatMap((item) => [
+            el("p", enTitle(item) + " (" + item.year + ") · " + item.genres.join(" / ")),
+            el("p", (item.plot || "No plot summary; matched on title and genres.").replace(/\[\[|\]\]/g, ""), "muted-note plot-excerpt"),
+          ]));
+          text("audit", "");
+          text("next", ["Add privacy noise", "Recall by plot", "Open seat #10", "Start over"][state.stage]);
+          byId("next").classList.toggle("is-restart", state.stage === 3);
+          byId("method-picker").disabled = state.stage < 2;
+          byId("ranker-picker").disabled = state.stage < 3;
+          byId("margin").disabled = state.stage < 3 || state.ranker === "original";
+        }
+
+        function renderResults() {
+          const setting = data.settings.find((row) => row.margin === state.margin);
+          const entry = setting.summary.by_epsilon.find((row) => row.epsilon === state.epsilon);
+          const comp = entry.home_comparison;
+          const cell = comp.arms[state.arm][state.ranker];
+          const delta = cell.vs_hot_original.ndcg10;
+
+          text("recovered", fixed(cell.restored_per_100));
+          text("recovered-ci", "95% CI " + ci(cell.restored_per_100_ci_95, 2));
+          text("ndcg", signed(delta.delta, 4));
+          text("ndcg-ci", "95% CI " + ci(delta.ci_95, 5));
+          text("swaps", pct(cell.last_seat ? cell.last_seat.swap_rate : 0));
+          text("hits", "Net hits: " + signed(cell.vs_hot_original.hits_per_100.delta, 2) + " / 100");
+
+          const rows = [];
+          for (const arm of ["hot", "tfidf", "qwen"]) {
+            for (const ranker of ["original", "single_seat"]) {
+              const c = comp.arms[arm][ranker];
+              const d = c.vs_hot_original.ndcg10;
+              const tr = document.createElement("tr");
+              if (arm === state.arm && ranker === state.ranker) tr.className = "selected";
+              const th = el("th", labels[arm]); th.scope = "row"; tr.append(th);
+              for (const v of [ranker === "original" ? "Original" : "Slot-10", fixed(c.restored_per_100), signed(d.delta, 5), ci(d.ci_95, 5), signed(c.vs_hot_original.hits_per_100.delta, 2)]) tr.append(el("td", v));
+              rows.push(tr);
+            }
+          }
+          byId("comparison").replaceChildren(...rows);
+          byId("tradeoff").src = data.figures[String(state.epsilon)] || data.figures[state.epsilon.toFixed(1)];
+        }
+
+        /* ==============================================================
+           LAB 03: ENLARGED NEURIPS-STYLE INTERACTIVE SVG PARETO CHART
+        ============================================================== */
+        const PARETO_DATA = data.presentation.pareto;
+        const primaryFunnel = FUNNEL_100["0.5"];
+        text("hero-lost", primaryFunnel.lost.toFixed(1));
+        text("hero-lost-inline", primaryFunnel.lost.toFixed(1));
+        text("hero-rec-inline", primaryFunnel.rec.toFixed(1));
+        text("hero-held", data.presentation.heldout["0.5"].restored_per_100.mean.toFixed(2));
+        text("hero-v3", PARETO_DATA["0.5"].find((p) => p.id === "v3_top2").rec.toFixed(2));
+        text("hero-v4", PARETO_DATA["0.5"].find((p) => p.id === "v4_a3").rec.toFixed(2));
+        const parState = { eps: "0.5", showFull10: false, selectedId: "v4_a3" };
+
+        function renderPareto() {
+          document.querySelectorAll(".par-eps").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.parEps === parState.eps)));
+          byId("par-show-full10").setAttribute("aria-pressed", String(parState.showFull10));
+          const allPts = PARETO_DATA[parState.eps];
+          const pts = parState.showFull10 ? allPts : allPts.filter((p) => p.id !== "full10");
+          if (!pts.some((p) => p.id === parState.selectedId)) parState.selectedId = pts[0].id;
+          const active = pts.find((p) => p.id === parState.selectedId);
+
+          const card = byId("par-inspector");
+          card.classList.toggle("bad", active.bad);
+          text("insp-tag", "ε = " + parState.eps + "");
+          text("insp-badge", active.badge);
+          byId("insp-badge").style.color = active.bad ? "var(--signal)" : "var(--pine)";
+          text("insp-title", active.label);
+          text("insp-note", active.note);
+          text("insp-rec", active.rec.toFixed(2) + " [" + active.rci[0].toFixed(2) + ", " + active.rci[1].toFixed(2) + "]");
+          text("insp-ndcg", signed(active.ndcg, 5) + " " + ci(active.nci, 5));
+          text("insp-hits", signed(active.hits, 2) + " " + ci(active.hci, 2));
+          text("insp-swaps", active.swaps.toFixed(1) + "%");
+          text("result-context", "Numerical calibration targets · ε = " + parState.eps);
+          text("criteria", "Recovery ≥ 1/100: " + (active.rec >= 1 ? "met" : "not met") + ". Quality CI lower bound ≥ −0.003: " + (active.nci[0] >= -0.003 ? "met" : "not met") + ". Primary budget: ε=0.5; other budgets are descriptive.");
+
+          const svg = byId("pareto-svg");
+          const W = 960, H = 490, padL = 96, padR = 36, padT = 28, padB = 62;
+          const xMax = parState.showFull10 ? 3.3 : 1.65;
+          const yMin = parState.showFull10 ? -0.068 : -0.0078;
+          const yMax = parState.showFull10 ? 0.008 : 0.0062;
+          const sx = (x) => padL + (x / xMax) * (W - padL - padR);
+          const sy = (y) => H - padB - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+          const yZero = sy(0), yFloor = sy(-0.003), xTarget = sx(1.0);
+          const yTicks = parState.showFull10 ? [-0.06, -0.04, -0.02, 0] : [-0.006, -0.003, 0, 0.003, 0.006];
+          const xTicks = parState.showFull10 ? [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0] : [0, 0.4, 0.8, 1.0, 1.2, 1.6];
+
+          /* Greedy label placement: avoid other labels, markers, error bars and the plot edge */
+          const labelSpots = {};
+          const obstacles = pts.flatMap((p) => {
+            const cx = sx(p.rec), cy = sy(p.ndcg);
+            const yLo = sy(Math.max(yMin, p.nci[0])), yHi = sy(Math.min(yMax, p.nci[1]));
+            return [
+              { x0: cx - 10, x1: cx + 10, y0: cy - 10, y1: cy + 10 },
+              { x0: cx - 7, x1: cx + 7, y0: Math.min(yLo, yHi), y1: Math.max(yLo, yHi) },
+            ];
+          });
+          obstacles.push(
+            { x0: padL, x1: W - padR, y0: sy(0) - 3, y1: sy(0) + 3 },
+            { x0: padL, x1: W - padR, y0: sy(-0.003) - 3, y1: sy(-0.003) + 3 },
+            { x0: sx(1.0) - 3, x1: sx(1.0) + 3, y0: padT, y1: H - padB },
+          );
+          const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+          const spots = [
+            { dx: 16, dy: 6, anchor: "start" }, { dx: -16, dy: 6, anchor: "end" },
+            { dx: 12, dy: -16, anchor: "start" }, { dx: -12, dy: -16, anchor: "end" },
+            { dx: 12, dy: 28, anchor: "start" }, { dx: -12, dy: 28, anchor: "end" },
+            { dx: 26, dy: -30, anchor: "start" }, { dx: -26, dy: -30, anchor: "end" },
+          ];
+          const taken = [];
+          const order = [...pts].sort((a, b) => (a.id === parState.selectedId) - (b.id === parState.selectedId)).reverse();
+          for (const p of order) {
+            if (parState.showFull10 && p.id !== parState.selectedId && p.id !== "full10") { labelSpots[p.id] = null; continue; }
+            const cx = sx(p.rec), cy = sy(p.ndcg);
+            const w = p.short.length * 8.6 + 6;
+            const boxFor = (s) => {
+              const x = cx + s.dx;
+              return { x0: s.anchor === "start" ? x - 2 : x - w, x1: s.anchor === "start" ? x + w : x + 2, y0: cy + s.dy - 18, y1: cy + s.dy + 7 };
+            };
+            const ok = (b) => b.x0 >= padL + 4 && b.x1 <= W - padR - 2 && b.y0 >= padT && b.y1 <= H - padB - 4
+              && !taken.some((t) => hit(t, b))
+              && !obstacles.some((o) => hit(o, b));
+            const choice = spots.find((s) => ok(boxFor(s)))
+              || spots.find((s) => { const b = boxFor(s); return b.x0 >= padL + 4 && b.x1 <= W - padR - 2 && !taken.some((t) => hit(t, b)); })
+              || spots[0];
+            taken.push(boxFor(choice));
+            labelSpots[p.id] = choice;
+          }
+
+          svg.innerHTML = `
+            <rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${Math.max(0, yZero - padT)}" fill="rgba(31,110,74,0.065)"/>
+            <text x="${W - padR - 10}" y="${padT + 22}" text-anchor="end" font-family="monospace" font-size="14" font-weight="700" fill="#1f6e4a">Positive point estimate (ΔnDCG &gt; 0)</text>
+            ${yTicks.map((t) => `
+              <line x1="${padL}" y1="${sy(t)}" x2="${W - padR}" y2="${sy(t)}" stroke="${t === 0 ? '#111111' : 'rgba(17,17,17,0.1)'}" stroke-width="${t === 0 ? 1.8 : 1}"/>
+              <text x="${padL - 12}" y="${sy(t) + 5}" text-anchor="end" font-family="monospace" font-size="14" fill="#3a3a3a">${t > 0 ? "+" + t.toFixed(3) : t.toFixed(3)}</text>
+            `).join("")}
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#111111" stroke-width="1.8"/>
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#111111" stroke-width="1.8"/>
+            <line x1="${padL}" y1="${yFloor}" x2="${W - padR}" y2="${yFloor}" stroke="#c1121f" stroke-width="1.8" stroke-dasharray="7 4"/>
+            <text x="${parState.showFull10 ? W - padR - 12 : padL + 12}" y="${parState.showFull10 ? yFloor + 18 : yFloor - 8}" text-anchor="${parState.showFull10 ? "end" : "start"}" font-family="monospace" font-size="13.5" font-weight="700" fill="#c1121f">Quality Floor (−0.003)</text>
+            <line x1="${xTarget}" y1="${padT}" x2="${xTarget}" y2="${H - padB}" stroke="rgba(17,17,17,0.34)" stroke-width="1.4" stroke-dasharray="5 4"/>
+            <text x="${xTarget + 10}" y="${H - padB - 10}" font-family="monospace" font-size="13.5" font-weight="600" fill="#3a3a3a">Recovery Target ≥ 1.0 / 100</text>
+            ${xTicks.map((t) => `<text x="${sx(t)}" y="${H - padB + 22}" text-anchor="middle" font-family="monospace" font-size="14" fill="#3a3a3a">${t.toFixed(1)}</text>`).join("")}
+            <text x="${(padL + W - padR) / 2}" y="${H - 10}" text-anchor="middle" font-family="sans-serif" font-size="15.5" font-weight="700" fill="#111111">Recovered Lost 4–5★ Films / 100 Requests</text>
+            <text x="22" y="${(padT + H - padB) / 2}" transform="rotate(-90 22 ${(padT + H - padB) / 2})" text-anchor="middle" font-family="sans-serif" font-size="15.5" font-weight="700" fill="#111111">ΔnDCG@10 vs. Popularity</text>
+            ${pts.map((p) => {
+              const cx = sx(p.rec), cy = sy(p.ndcg);
+              const yLo = sy(Math.max(yMin, p.nci[0])), yHi = sy(Math.min(yMax, p.nci[1]));
+              const isSel = p.id === parState.selectedId;
+              const spot = labelSpots[p.id];
+              const { dx: lblDx, dy: lblDy, anchor: lblAnchor } = spot || { dx: 0, dy: 0, anchor: "start" };
+              return `
+                <g style="cursor:pointer" data-par-id="${p.id}">
+                  <line x1="${cx}" y1="${yLo}" x2="${cx}" y2="${yHi}" stroke="${p.color}" stroke-width="${isSel ? 3.2 : 2.0}" opacity="${isSel ? 1 : 0.68}"/>
+                  <line x1="${cx - 6}" y1="${yLo}" x2="${cx + 6}" y2="${yLo}" stroke="${p.color}" stroke-width="2.0"/>
+                  <line x1="${cx - 6}" y1="${yHi}" x2="${cx + 6}" y2="${yHi}" stroke="${p.color}" stroke-width="2.0"/>
+                  ${isSel ? `<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${p.color}" stroke-width="2.0"/>` : ""}
+                  <circle cx="${cx}" cy="${cy}" r="${isSel ? 8.5 : 6.8}" fill="${p.color}" stroke="#f3ead6" stroke-width="2.2"/>
+                  <text class="pt-label" ${spot ? "" : "display=\"none\""} x="${cx + lblDx}" y="${cy + lblDy}" text-anchor="${lblAnchor}" font-family="serif" font-size="17" font-weight="${isSel ? 700 : 400}" fill="${isSel ? '#111111' : '#3a3a3a'}">${p.short}</text>
+                </g>
+              `;
+            }).join("")}
+          `;
+          svg.querySelectorAll("[data-par-id]").forEach((g) => {
+            g.addEventListener("click", () => { parState.selectedId = g.dataset.parId; renderPareto(); });
+            g.addEventListener("mouseenter", () => { parState.selectedId = g.dataset.parId; renderPareto(); });
+          });
+        }
+
+        document.querySelectorAll(".par-eps").forEach((b) => b.addEventListener("click", () => { parState.eps = b.dataset.parEps; renderPareto(); }));
+        byId("par-show-full10").addEventListener("click", () => { parState.showFull10 = !parState.showFull10; renderPareto(); });
+        renderPareto();
+
+        function render() { renderStory(); renderResults(); }
+        function selectCase(idx) { state.caseIndex = idx; state.stage = 0; state.revealed = false; state.userGuess = null; byId("case-picker").value = String(idx); render(); }
+        options("case-picker", data.cases.map((s, i) => [i, s.kind === "recovery" ? "Case A · Close Encounters (1977)" : "Case B · The Big Chill (1983)"]));
+        options("epsilon", data.settings[0].summary.by_epsilon.map((r) => [r.epsilon, String(r.epsilon)]));
+        options("margin", data.settings.map((r) => [r.margin, fixed(r.margin)]));
+        byId("margin").value = state.margin;
+        byId("epsilon").value = state.epsilon;
+
+        byId("case-picker").addEventListener("change", (e) => selectCase(Number(e.target.value)));
+        document.querySelectorAll("[data-case-card]").forEach((c) => c.addEventListener("click", () => selectCase(Number(c.dataset.caseCard))));
+        for (const [id, key] of [["epsilon", "epsilon"], ["margin", "margin"], ["method-picker", "arm"], ["ranker-picker", "ranker"]]) {
+          byId(id).addEventListener("change", (e) => { state[key] = ["epsilon", "margin"].includes(key) ? Number(e.target.value) : e.target.value; render(); });
+        }
+        document.querySelectorAll("[data-stage]").forEach((b) => b.addEventListener("click", () => { state.stage = Number(b.dataset.stage); render(); }));
+        byId("next").addEventListener("click", () => { state.stage = (state.stage + 1) % 4; render(); });
+        byId("guess-swap").addEventListener("click", () => { state.userGuess = "swap"; state.revealed = true; renderStory(); });
+        byId("guess-keep").addEventListener("click", () => { state.userGuess = "keep"; state.revealed = true; renderStory(); });
+        byId("toggle-full10").addEventListener("click", () => { state.full10Preview = !state.full10Preview; renderStory(); });
+        byId("toggle-blind").addEventListener("click", () => {
+          if (!state.blindMode || state.revealed) { state.blindMode = true; state.revealed = false; state.userGuess = null; }
+          else state.revealed = true;
+          renderStory();
+        });
+        function resetAll() {
+          Object.assign(state, { caseIndex: 0, stage: 0, epsilon: 0.5, arm: "qwen", ranker: "single_seat", margin: 0.2, blindMode: true, revealed: false, userGuess: null, full10Preview: false, humanScores: {} });
+          for (const [id, v] of [["case-picker", 0], ["epsilon", 0.5], ["margin", 0.2], ["method-picker", "qwen"], ["ranker-picker", "single_seat"]]) byId(id).value = v;
+          byId("plot-details").open = false;
+          updateScoreboard();
+          render();
+        }
+        byId("reset-replay").addEventListener("click", resetAll);
+
+        /* Section 06 Looping Stacked Card Deck: New Card Rises From Left, Old Card Sinks Right */
+        let flipPlate = null;
+        const stack = byId("plate-carousel");
+        if (stack) {
+          const slides = [...stack.querySelectorAll(".plate-slide")];
+          const tabs = [...document.querySelectorAll("[data-plate-idx]")];
+          const prevBtn = byId("plate-prev");
+          const nextBtn = byId("plate-next");
+          const total = slides.length;
+          let pIdx = 0;
+          let animating = false;
+
+          function applyStackDepths() {
+            slides.forEach((card, i) => {
+              /* Depth 0 = front; Depth 1 = card that just sank to the right behind it */
+              const depth = (pIdx - i + total) % total;
+              card.dataset.depth = String(depth);
+            });
+            tabs.forEach((b, i) => b.setAttribute("aria-pressed", String(i === pIdx)));
+            text("plate-counter", String(pIdx + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0"));
+          }
+
+          function goPlate(targetIdx, dir = 1) {
+            const nextIdx = ((targetIdx % total) + total) % total;
+            if (nextIdx === pIdx || animating) return;
+            animating = true;
+
+            if (dir >= 0) {
+              /* Forward: incoming card starts off-left & sweeps up onto front; old front card sinks down-right into depth=1 */
+              const incoming = slides[nextIdx];
+              incoming.classList.add("is-entering-left");
+              incoming.dataset.depth = "0";
+              void incoming.offsetWidth;
+              pIdx = nextIdx;
+              applyStackDepths();
+              incoming.classList.add("is-rising");
+              requestAnimationFrame(() => {
+                incoming.classList.remove("is-entering-left");
+              });
+              setTimeout(() => {
+                incoming.classList.remove("is-rising");
+                animating = false;
+              }, 500);
+            } else {
+              /* Backward: current front card lifts off to the left while the previous card rises from the right stack */
+              const leaving = slides[pIdx];
+              leaving.classList.add("is-leaving-left");
+              setTimeout(() => {
+                pIdx = nextIdx;
+                applyStackDepths();
+                leaving.classList.remove("is-leaving-left");
+                animating = false;
+              }, 260);
+            }
+          }
+
+          flipPlate = (delta) => goPlate(pIdx + delta, delta);
+          tabs.forEach((b) => b.addEventListener("click", () => {
+            const target = Number(b.dataset.plateIdx);
+            goPlate(target, 1);
+          }));
+          if (prevBtn) prevBtn.addEventListener("click", () => goPlate(pIdx - 1, -1));
+          if (nextBtn) nextBtn.addEventListener("click", () => goPlate(pIdx + 1, 1));
+
+          /* Click any peeking right-hand card to cycle it back up */
+          slides.forEach((card, i) => {
+            card.addEventListener("click", (e) => {
+              if (card.dataset.depth !== "0") {
+                e.preventDefault();
+                e.stopPropagation();
+                goPlate(i, 1);
+              }
+            });
+          });
+
+          /* Horizontal drag/swipe support */
+          let startX = null;
+          stack.addEventListener("pointerdown", (e) => { startX = e.clientX; });
+          stack.addEventListener("pointerup", (e) => {
+            if (startX === null) return;
+            const dx = e.clientX - startX;
+            startX = null;
+            if (Math.abs(dx) > 55) goPlate(dx > 0 ? pIdx + 1 : pIdx - 1, dx > 0 ? 1 : -1);
+          });
+          applyStackDepths();
+        }
+
+        document.addEventListener("keydown", (e) => {
+          if (["SELECT", "INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) || byId("figure-dialog").open) return;
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (e.key === "?" ) { e.preventDefault(); toggleKeys(); return; }
+          if (e.key === "Escape" && !keyGuide.hidden) { toggleKeys(false); return; }
+          if (/^[0-9]$/.test(e.key)) {
+            const n = Number(e.key);
+            const target = n === 0 ? byId("cover") : (navLinks[n - 1] && document.querySelector(navLinks[n - 1].getAttribute("href")));
+            if (target) { e.preventDefault(); goSection(pageSections.indexOf(target)); }
+            return;
+          }
+          if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); smartPage(1); }
+          else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); smartPage(-1); }
+          else if (e.key === "Home") { e.preventDefault(); goSection(0); }
+          else if (e.key === "End") { e.preventDefault(); goSection(pageSections.length - 1); }
+          else if (e.key === "ArrowRight" && flipPlate && pageSections[sectionAt(window.scrollY + window.innerHeight * 0.3)]?.id === "research") { e.preventDefault(); flipPlate(1); }
+          else if (e.key === "ArrowLeft" && flipPlate && pageSections[sectionAt(window.scrollY + window.innerHeight * 0.3)]?.id === "research") { e.preventDefault(); flipPlate(-1); }
+          else if (e.key === "f" || e.key === "F") {
+            e.preventDefault();
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+            else document.exitFullscreen?.();
+          } else if (e.key === "]") { state.stage = Math.min(3, state.stage + 1); render(); }
+          else if (e.key === "[") { state.stage = Math.max(0, state.stage - 1); render(); }
+          else if (e.key === "b" || e.key === "B") { state.revealed = !state.revealed; renderStory(); }
+          else if (e.key === "r" || e.key === "R") resetAll();
+        });
+
+        const dlg = byId("figure-dialog");
+        byId("close-figure").addEventListener("click", () => dlg.close());
+        dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+        document.querySelectorAll("figure.figure").forEach((fig) => {
+          const pic = fig.querySelector("img");
+          if (!pic) return;
+          const openZoom = () => {
+            if (fig.classList.contains("plate-slide") && fig.dataset.depth !== "0") return;
+            byId("zoom-image").src = pic.src; byId("zoom-image").alt = pic.alt; text("figure-dialog-title", pic.alt); dlg.showModal();
+          };
+          pic.addEventListener("click", openZoom);
+          const btn = el("button", "Enlarge", "zoom-figure");
+          btn.type = "button";
+          btn.addEventListener("click", openZoom);
+          fig.append(btn);
+        });
+        render();
+      })();
+    </script>
+  </body>
+</html>

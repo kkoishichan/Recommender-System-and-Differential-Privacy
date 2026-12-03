@@ -1,0 +1,78 @@
+
+Frozen hashes and all archived point estimates
+{
+  "point_estimates_checked": 1914,
+  "max_absolute_error": 0.0,
+  "checks": [
+    "binary integrity; all frozen v1 bytes and v2 preregistration",
+    "historical v1 source snapshots and input provenance",
+    "v1 calibration and original confirmation arrays; all saved policy/contrast means",
+    "agreement and descriptive user audit",
+    "v2 original archive, provenance, feature diagnostics and decision-only point recomputation",
+    "v3 frozen specification, baseline replay, all paired means, recovery identities and history subgroups"
+  ],
+  "binary_files_checked": 36,
+  "historical_provenance_limit": "Original agreement provenance was a dirty worktree; its complete historical source snapshot is unavailable. This independent replay establishes current-source equivalence without changing or claiming to reconstruct that original digest."
+}
+
+All synthetic and tamper-rejection tests
+test_confirmation_cannot_be_combined_with_a_different_calibration_snapshot (test_confirmation.ConfirmationTests.test_confirmation_cannot_be_combined_with_a_different_calibration_snapshot) ... ok
+test_confirmation_split_shares_training_heat_but_not_calibration_users (test_confirmation.ConfirmationTests.test_confirmation_split_shares_training_heat_but_not_calibration_users) ... ok
+test_existing_output_is_not_overwritten_or_re_evaluated (test_confirmation.ConfirmationTests.test_existing_output_is_not_overwritten_or_re_evaluated) ... ok
+test_refuses_parameter_changes_to_the_frozen_protocol (test_confirmation.ConfirmationTests.test_refuses_parameter_changes_to_the_frozen_protocol) ... ok
+test_success_requires_both_targets_and_qwen_difference_must_exclude_zero (test_confirmation.ConfirmationTests.test_success_requires_both_targets_and_qwen_difference_must_exclude_zero) ... ok
+test_batched_intervals_match_original_paired_bootstrap (test_evidence.EvidenceTests.test_batched_intervals_match_original_paired_bootstrap) ... ok
+test_oracle_bounds_every_possible_single_seat_without_quality_loss (test_evidence.EvidenceTests.test_oracle_bounds_every_possible_single_seat_without_quality_loss) ... ok
+test_random_expectation_equals_enumerating_every_candidate (test_evidence.EvidenceTests.test_random_expectation_equals_enumerating_every_candidate) ... ok
+test_history_and_labels_are_separated_at_the_anchor (test_experiment.DataTests.test_history_and_labels_are_separated_at_the_anchor) ... ok
+test_only_normalizes_title_characters_and_articles (test_experiment.DataTests.test_only_normalizes_title_characters_and_articles) ... ok
+test_removing_one_user_changes_at_most_one_unit (test_experiment.DataTests.test_removing_one_user_changes_at_most_one_unit) ... ok
+test_revised_calibration_heat_uses_neither_evaluation_tail (test_experiment.DataTests.test_revised_calibration_heat_uses_neither_evaluation_tail) ... ok
+test_agreement_gate_abstains_when_only_one_signal_supports_the_challenger (test_experiment.RecallTests.test_agreement_gate_abstains_when_only_one_signal_supports_the_challenger) ... ok
+test_recommendations_use_no_future_labels_or_unreleased_heat (test_experiment.RecallTests.test_recommendations_use_no_future_labels_or_unreleased_heat) ... ok
+test_same_budget_and_ranker_track_additions_and_displacements (test_experiment.RecallTests.test_same_budget_and_ranker_track_additions_and_displacements) ... ok
+test_single_seat_preserves_first_nine_and_requires_a_better_high_score (test_experiment.RecallTests.test_single_seat_preserves_first_nine_and_requires_a_better_high_score) ... ok
+Evidence epsilon=0.5: 10/10 shared noise releases
+Evidence epsilon=1: 10/10 shared noise releases
+Seat audit epsilon=0.5: 10/10 releases reproduced
+Seat audit epsilon=1: 10/10 releases reproduced
+test_csv_round_trip_and_diagnostics_partition_swaps (test_seat_v2.SeatAuditTests.test_csv_round_trip_and_diagnostics_partition_swaps) ... ok
+test_features_do_not_depend_on_future_labels (test_seat_v2.SeatAuditTests.test_features_do_not_depend_on_future_labels) ... ok
+test_outcome_columns_cannot_be_exported (test_seat_v2.SeatAuditTests.test_outcome_columns_cannot_be_exported) ... ok
+test_replay_reproduces_saved_arrays_and_keys_are_unique (test_seat_v2.SeatAuditTests.test_replay_reproduces_saved_arrays_and_keys_are_unique) ... ok
+test_tampered_evidence_is_rejected (test_seat_v2.SeatAuditTests.test_tampered_evidence_is_rejected) ... ok
+test_allow_all_equals_joint_rule_and_block_all_equals_original (test_seat_v2.SeatGateTests.test_allow_all_equals_joint_rule_and_block_all_equals_original) ... ok
+test_base_swap_must_match_saved_arrays (test_seat_v2.SeatGateTests.test_base_swap_must_match_saved_arrays) ... ok
+test_future_labels_do_not_change_decisions (test_seat_v2.SeatGateTests.test_future_labels_do_not_change_decisions) ... ok
+test_gates_only_cancel_existing_swaps (test_seat_v2.SeatGateTests.test_gates_only_cancel_existing_swaps) ... ok
+test_misaligned_or_duplicate_keys_raise (test_seat_v2.SeatGateTests.test_misaligned_or_duplicate_keys_raise) ... ok
+test_report_has_targets_for_every_policy (test_seat_v2.SeatGateTests.test_report_has_targets_for_every_policy) ... ok
+test_future_rating_changes_do_not_change_scores_or_decisions (test_seat_v3.SeatHistoryTests.test_future_rating_changes_do_not_change_scores_or_decisions) ... ok
+test_invalid_or_short_history_rejected (test_seat_v3.SeatHistoryTests.test_invalid_or_short_history_rejected) ... ok
+test_misaligned_sample_keys_are_rejected_before_replay (test_seat_v3.SeatHistoryTests.test_misaligned_sample_keys_are_rejected_before_replay) ... ok
+test_new_recovery_identity_includes_the_movie (test_seat_v3.SeatHistoryTests.test_new_recovery_identity_includes_the_movie) ... ok
+test_rejects_confirmation_users_and_wrong_seed_metadata (test_seat_v3.SeatHistoryTests.test_rejects_confirmation_users_and_wrong_seed_metadata) ... ok
+test_rejects_tampered_archives_vectors_and_source (test_seat_v3.SeatHistoryTests.test_rejects_tampered_archives_vectors_and_source) ... ok
+test_saved_baseline_replay_and_first_nine_invariant (test_seat_v3.SeatHistoryTests.test_saved_baseline_replay_and_first_nine_invariant) ... Evidence epsilon=0.5: 3/3 shared noise releases
+ok
+test_top_two_matches_analytic_cosines (test_seat_v3.SeatHistoryTests.test_top_two_matches_analytic_cosines) ... ok
+test_recovery_does_not_imply_positive_user_quality_and_draws_are_not_users (test_user_audit.UserAuditTests.test_recovery_does_not_imply_positive_user_quality_and_draws_are_not_users) ... ok
+test_rejects_misaligned_arrays (test_user_audit.UserAuditTests.test_rejects_misaligned_arrays) ... ok
+test_render_rejects_mixed_inputs_but_allows_different_noise_draw_counts (test_user_audit.UserAuditTests.test_render_rejects_mixed_inputs_but_allows_different_noise_draw_counts) ... ok
+test_changed_point_estimate_is_rejected (test_verification.EvidenceVerificationTests.test_changed_point_estimate_is_rejected) ... ok
+test_hash_detects_one_byte_change (test_verification.EvidenceVerificationTests.test_hash_detects_one_byte_change) ... ok
+test_lfs_pointer_detection_does_not_assume_131_bytes (test_verification.EvidenceVerificationTests.test_lfs_pointer_detection_does_not_assume_131_bytes) ... ok
+test_nan_and_missing_samples_are_rejected (test_verification.EvidenceVerificationTests.test_nan_and_missing_samples_are_rejected) ... ok
+test_paired_differences_are_taken_before_averaging (test_verification.EvidenceVerificationTests.test_paired_differences_are_taken_before_averaging) ... ok
+test_point_recomputation_uses_saved_samples (test_verification.EvidenceVerificationTests.test_point_recomputation_uses_saved_samples) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.107s
+
+OK
+
+Offline showcase, embedded figures, render provenance and new video
+Offline showcase: 10 embedded evidence figures, current 90-second video and render manifests verified.
+Evidence: 1914 point estimates; max error=0 < 1e-12.
+
+LOCAL ACCEPTANCE PASSED. Remote CI and physical laptop rehearsal are separate checks.

@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>消失的电影 · 双路一致性门控记录</title><style>
+    *{box-sizing:border-box}body{font:16px/1.72 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;max-width:1200px;margin:36px auto;padding:24px;color:#1E2822;background:#F5EFE4}
+    section{background:#FBF8F1;padding:30px;border:1px solid #D8CEBE;box-shadow:0 10px 30px rgba(30,40,34,.05)}
+    summary{cursor:pointer;font-size:18px}.table-wrap{overflow:auto}
+    table{border-collapse:collapse;width:100%;margin-top:18px;font-variant-numeric:tabular-nums}
+    th,td{text-align:left;padding:12px;border-bottom:1px solid #D8CEBE}.small{font-size:13.5px;color:#5C645D}</style>
+    <section class="panel" id="agreement-audit"><details open>
+    <summary><strong>附记实验 · 如果要求 TF-IDF 与 Qwen 两路投票一致赞成才准换位呢？</strong></summary>
+    <p style="margin-top:12px">保持原挑战者与 0.20 分差门槛不变，仅加一道否决门：关键词分位与语义分位必须<strong>双双严格高于</strong>原第十席。实测在 ε＝0.5 下，每百次仅拦下 1.14 次边缘换位，同时误拦了 0.017 部次真正的遗珠找回，质量改善区间依然跨零——说明真正的症结不在“两路文本意见分歧”，而在于文本分数对原排序的热度先验失明。</p>
+    <div class="table-wrap" tabindex="0"><table><thead><tr><th>ε</th><th>恢复 / 百次：原规则 → 双票门控</th>
+    <th>换位 / 百次：原规则 → 双票门控</th><th>双票门控相对原规则 ΔnDCG@10 [95% 配对区间]</th></tr></thead>
+    <tbody><tr><td>0.5</td><td>1.000 → 0.983</td><td>68.97 → 67.84</td><td>+0.000058 [-0.000036, +0.000201]</td></tr><tr><td>1</td><td>0.521 → 0.521</td><td>70.85 → 69.93</td><td>+0.000082 [-0.000005, +0.000228]</td></tr><tr><td>2</td><td>0.120 → 0.120</td><td>71.34 → 70.62</td><td>+0.000027 [+0.000000, +0.000082]</td></tr></tbody></table></div>
+    <p class="small" style="margin-top:12px">同一批 117 名校准用户 × 100 次共享噪声的固定消融记录。因改善微弱且把恢复点估计拉低至 0.983，该门控未并入确认主规则，完整保留供后续 v2 门控设计对照。</p>
+    </details></section></html>

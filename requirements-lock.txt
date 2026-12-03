@@ -1,0 +1,25 @@
+# Reference environment of the saved calibration and confirmation runs.
+# Versions come from the run records, not from a fresh resolve:
+#   results/calibration/evidence/results.json -> provenance.packages / provenance.python (Python 3.14.10)
+#   protocols/confirmation-v1.json -> reference_packages
+# Install with:  python -m pip install -r requirements-lock.txt && python -m pip install -e . --no-deps
+numpy==2.5.5
+scipy==1.17.1
+scikit-learn==1.8.0
+matplotlib==3.11.2
+
+# Qwen encoding (optional extra `qwen`): the run records do not store the torch/transformers
+# versions, so they are intentionally left unpinned here. Re-encoding is NOT needed to reproduce
+# any saved result: copy the frozen vector file from the main experiment machine instead.
+#   data/embeddings/qwen-4f9b7efaee2b53a03f76.npy
+#   sha256 2e78b047c6d4a67a77e86d994718bd34808995a1e147e619fe3adcaca51689bf
+# Model: Qwen/Qwen3-Embedding-0.6B @ 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+# float16 on CUDA and float32 on CPU differ in rounding; bit-identical vectors across hardware
+# are not promised.
+#
+# Data archives (place in data/, checked by sha256 before any replay):
+#   ml-1m.zip              a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20
+#   MovieSummaries.tar.gz  6c3bd3d42046c4b87e2267f2e2599ba6f651b8ad23a8998237c3d2bb338ac559
+#
+# Rendering only (lost-movies render) needs numpy + matplotlib. Recording the backup video needs
+# Playwright (Python or Node), Chromium and FFmpeg; see scripts/record_showcase.py / .mjs.

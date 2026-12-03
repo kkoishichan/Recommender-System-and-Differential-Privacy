@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lost-movies"
+version = "0.1.0"
+description = "Tracing lost movie recommendations under user-level differential privacy"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<3", "scipy>=1.10,<2", "scikit-learn>=1.4,<2"]
+
+[project.optional-dependencies]
+qwen = ["torch>=2.6,<3", "transformers>=4.51.3,<6"]
+showcase = ["matplotlib>=3.8,<4"]
+
+[project.scripts]
+lost-movies = "lost_movies.__main__:main"
+lost-movies-seat-audit = "lost_movies.seat_audit_v2:main"
+lost-movies-seat-gate = "lost_movies.seat_gate_v2:main"
+lost-movies-seat-history = "lost_movies.seat_history_v3:main"
+
+[tool.setuptools.package-data]
+lost_movies = ["demo.html", "showcase.html", "fonts/*.ttf", "fonts/*.txt"]

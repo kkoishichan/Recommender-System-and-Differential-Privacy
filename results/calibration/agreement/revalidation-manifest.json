@@ -1,0 +1,35 @@
+{
+  "scope": "Calibration archive revalidation",
+  "confirmation_evaluated": false,
+  "historical_source_note": "Original agreement provenance was a dirty worktree; its complete historical source snapshot is unavailable. This independent replay establishes current-source equivalence without changing or claiming to reconstruct that original digest.",
+  "historical_source_sha256": "cc688090134ea16c789b2a40d2718e1728f5e6858582879cf19ed145957e2051",
+  "source_sha256": {
+    "scripts/replay_calibration_archives.py": "f442f0b47338a37e95cf94d10c6f7a7760db6e0bd1e51212378d98944616f596",
+    "src/lost_movies/agreement.py": "f13c41699689e5d7b33131cc932846ffdffe2ac3e541184de05b9e0ab1c2fe50",
+    "src/lost_movies/seat_audit_v2.py": "9e74990865ec8eaeb7cffc747aa5ee99f0db605e2418c05a76d389591112997b",
+    "src/lost_movies/seat_gate_v2.py": "af3d07eb4aed66d40e2d66a9cd3d3bba634519601a7c2b26fc6a757ea8c6a0c1",
+    "src/lost_movies/__main__.py": "5e27e498455b768bd92dd2a50c8ed69f207ca0db8c4c0ade2a58a464b4b0eef0",
+    "src/lost_movies/data.py": "567ac29b7a5c2c72f9bc54f587ce861ce793196e331fbc68c3dac8ddf10c12cd",
+    "src/lost_movies/embeddings.py": "81931a87c8dd9cb398c81ac3158013c8f17491fa1d3a8da8b9af11e1c49fb2c1",
+    "src/lost_movies/experiment.py": "7eda14eb2c3758d61f45c4a0031792e830cec9683c567a1ce49a2f2cf69881d6",
+    "src/lost_movies/evidence.py": "c410e58d3f602d9d0754925140c6826ad499a3180e6b5d69c72199260f737163",
+    "src/lost_movies/confirmation.py": "383b2c4eacd4e999d3f7094e671658a8022f2a0e39f608298e7e751b43664cbe"
+  },
+  "input_sha256": {
+    "ml-1m.zip": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+    "MovieSummaries.tar.gz": "6c3bd3d42046c4b87e2267f2e2599ba6f651b8ad23a8998237c3d2bb338ac559"
+  },
+  "vector_file_sha256": "2e78b047c6d4a67a77e86d994718bd34808995a1e147e619fe3adcaca51689bf",
+  "agreement_array_max_absolute_error": {
+    "samples-epsilon-0.5.npz": 0.0,
+    "samples-epsilon-1.npz": 0.0,
+    "samples-epsilon-2.npz": 0.0
+  },
+  "agreement_results_sha256": "9a9752521787370dc375fae7c10f250784da3ba9715164300c3fee57033fc77f",
+  "agreement_samples_sha256": {
+    "samples-epsilon-0.5.npz": "f0fc5d288035a39982997ebffd62a6160dc8ee8480b9e932cfcc5236d29fc46f",
+    "samples-epsilon-1.npz": "a072034aea383b4de042166e749babc781faad5386754dbb91b53933d457ad19",
+    "samples-epsilon-2.npz": "ee8d62212e307a6c0c9cd611ac17167aec60d90248d8bb1a0bec647700f19ea6"
+  },
+  "v2_csv_json_markdown_replay": "byte-identical to original archives; plots excluded because PDF dates and SVG IDs are rendering metadata"
+}

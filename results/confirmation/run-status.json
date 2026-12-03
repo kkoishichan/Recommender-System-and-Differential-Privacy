@@ -1,0 +1,10 @@
+{
+  "status": "complete",
+  "started_utc": "2026-11-25T15:05:10.292915+00:00",
+  "protocol_sha256": "898454210d4ee2d76edd9268752ddd0649c825b092f71843846ddeaca63a5d54",
+  "freeze_commit": "archive-a695269fdeb20b9f",
+  "execution_commit": "archive-a695269fdeb20b9f",
+  "inference_sources_verified": true,
+  "results_sha256": "e7875c760562204feea28883ce2d73c651af2d353ed8abee4dac2e5d0978a22d",
+  "finished_utc": "2026-11-25T15:05:19.055748+00:00"
+}

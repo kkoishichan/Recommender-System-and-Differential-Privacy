@@ -1,0 +1,57 @@
+{
+  "kind": "local_acceptance_record",
+  "verification_only": true,
+  "confirmation_inference_rerun": false,
+  "tested_code_commit": "archive-efd3e033564b2ac2",
+  "v3_protocol_frozen_before_run_commit": "archive-86dff5bf0871b146",
+  "v3_full_runs": 1,
+  "environment": {
+    "python": "3.14.10",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.8.0",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "clean_clone": {
+    "source": "local repository; no GitHub push",
+    "data_directory_present": false,
+    "network_disabled": "unshare --user --map-root-user --net",
+    "model_encoding_required": false,
+    "gpu_used": false,
+    "lfs_pull_passed": true,
+    "lfs_fsck_passed": true,
+    "command": "python scripts/verify_project.py"
+  },
+  "results": {
+    "unit_tests": 44,
+    "point_estimates": 1914,
+    "max_absolute_error": 0.0,
+    "real_binary_files": 48,
+    "offline_ui_combinations": 90,
+    "browser_page_errors": 0,
+    "browser_external_requests": 0,
+    "video_seconds": 90.0
+  },
+  "log_sha256": {
+    "acceptance.log": "e4d351bd22e6fe074bc9c656ad63f438bb5de2604d75fe07e6871bd875ec91ed",
+    "browser-qa.json": "168bed8753126df9004cf5f56a01bea10a6a7b8335b590b120e67838678c4025",
+    "lfs-fsck.log": "81f6819612dfaf9af7854c05c501e2a69e3852e47f0bfb0a82dfce8f3f6c5db9",
+    "replay-calibration.log": "7238872e6c873ffa0e44ecb7ea10359df5c486e6b453d5817b42061915470784",
+    "v3-run.log": "eb000ef1e4d6473109a82ab8142096800caebcca79fd53ef6ce91adf2e9dafaf"
+  },
+  "verification_source_sha256": {
+    "scripts/verify_project.py": "a0a9975277ae48a2eaae68dcf4d3dffc3ef7847d3c1c2baec8cb85ab996052d3",
+    "scripts/verify_results.py": "e46697b204fcdcc76dffda06d52b80993ae6b7a1eddc3bad8672b49d48826d64",
+    "scripts/check_showcase_bundle.py": "34308433c426dce6f0db7419e98a87519836db2d9ffe87365bd6a4185eae1d8c",
+    "scripts/check_offline_browser.mjs": "ba819b971ca5130d2d07aa65e1338beea9004e40b131a242e4470d6f40c96030"
+  },
+  "remote_ci": "Pending owner-authorized push; not claimed passed for these local commits",
+  "human_remaining": [
+    "Owner confirmation to push and check latest main Actions",
+    "Personal AI conversation exports/tool attribution/reflection placeholders",
+    "Physical presentation laptop flight-mode rehearsal"
+  ],
+  "historical_provenance_limit": "Original dirty-worktree agreement source snapshot unavailable; existing results preserved and independently replayed with current-source manifest, exact array error 0."
+}

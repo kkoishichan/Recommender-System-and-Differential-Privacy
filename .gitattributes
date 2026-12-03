@@ -1,0 +1,13 @@
+# Binary media, compressed statistical arrays, and rendered figures are stored in Git LFS.
+*.npz filter=lfs diff=lfs merge=lfs -text
+*.pdf filter=lfs diff=lfs merge=lfs -text
+*.png filter=lfs diff=lfs merge=lfs -text
+results/exploration/seat-audit-v2/features.csv filter=lfs diff=lfs merge=lfs -text
+
+# Generated vector figures are reviewed visually; Matplotlib leaves spaces in path data.
+results/calibration/evidence/*.svg -diff -whitespace
+results/calibration/user-audit/*.svg -diff -whitespace
+results/confirmation/*.svg -diff -whitespace
+results/exploration/seat-audit-v2/*.svg -diff -whitespace
+results/exploration/seat-gate-v2/*.svg -diff -whitespace
+results/exploration/seat-history-v3/*.svg -diff -whitespace
