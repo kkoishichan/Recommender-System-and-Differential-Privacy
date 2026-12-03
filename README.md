@@ -2,7 +2,7 @@
 
 **Exposure recovery and utility trade-offs under user-level differential privacy**
 
-**Live demo:** https://kanye-est.github.io/Recommender-System-and-Differential-Privacy/
+**Live demo:** https://kkoishichan.github.io/Recommender-System-and-Differential-Privacy/
 
 ## The project
 
@@ -30,7 +30,7 @@ The demo is a single self-contained page that walks through the project in chapt
 
 ## Opening the demo
 
-**Online:** open the [live demo](https://kanye-est.github.io/Recommender-System-and-Differential-Privacy/) in any modern desktop browser.
+**Online:** open the [live demo](https://kkoishichan.github.io/Recommender-System-and-Differential-Privacy/) in any modern desktop browser.
 
 **Offline:** download [`index.html`](index.html) (or clone the repository) and open it in a browser. Everything, including fonts, figures and data, is embedded in the single file, so no server, installation or network connection is needed.
 
